@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_linkup-mesh._tcp</string>
+		<string>_linkup-mesh._udp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Linkup talks directly to your crew's phones nearby. No internet needed.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Linkup uses Bluetooth to reach your crew's phones when there's no network.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Hold to talk records a short voice message for your crew.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Shows your crew how far away you are and which way to walk. GPS only, no internet.</string>
+</dict>
+</plist>

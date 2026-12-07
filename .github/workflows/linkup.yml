@@ -1,0 +1,65 @@
+name: linkup
+# Builds the Linkup iPhone app, backtests the mesh logic, and runs two simulated iPhones against each other.
+# Results (status, logs, screenshots, unsigned .ipa) are published on the `linkup-results` branch.
+on:
+  push:
+    branches: [linkup-ios]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: linkup
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          mkdir -p out
+          xcodebuild -version | tee out/toolchain.txt
+          swift --version 2>&1 | tee -a out/toolchain.txt
+      - name: Mesh backtest (thousands of simulated crowds)
+        id: backtest
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          swiftc -O Linkup/MeshCore.swift Tests/main.swift -o meshsim 2>&1 | tee out/backtest-compile.txt
+          ./meshsim 3000 2>&1 | tee out/backtest.txt
+      - name: Build for iPhone (unsigned .ipa)
+        id: device
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild -project Linkup.xcodeproj -target Linkup -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build 2>&1 | tee device.log
+          mkdir -p Payload && cp -R build/Release-iphoneos/Linkup.app Payload/ && zip -qry out/Linkup-unsigned.ipa Payload
+      - name: Build for simulator
+        id: sim
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild -project Linkup.xcodeproj -target Linkup -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build 2>&1 | tee sim.log
+      - name: Two-phone simulator test + screenshots
+        id: e2e
+        if: steps.sim.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: bash scripts/sim_e2e.sh out build/Debug-iphonesimulator/Linkup.app
+      - name: Publish results
+        if: always()
+        run: |
+          grep -hE " error: |\*\* BUILD" device.log sim.log 2>/dev/null | sort -u > out/errors.txt || true
+          grep -hE " warning: " device.log sim.log 2>/dev/null | grep -v "appintents" | sort -u | head -80 > out/warnings.txt || true
+          tail -40 device.log > out/device-tail.txt 2>/dev/null || true
+          printf "sha=%s\nbacktest=%s\ndevice=%s\nsim=%s\ne2e=%s\n" "${{ github.sha }}" "${{ steps.backtest.outcome }}" "${{ steps.device.outcome }}" "${{ steps.sim.outcome }}" "${{ steps.e2e.outcome }}" > out/status.txt
+          cat out/status.txt
+          cd out
+          git init -q -b linkup-results
+          git add -A
+          git -c user.name=linkup-ci -c user.email=ci@linkup.invalid commit -qm "results ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" linkup-results
+      - name: Fail if anything failed
+        if: steps.backtest.outcome != 'success' || steps.device.outcome != 'success' || steps.sim.outcome != 'success' || steps.e2e.outcome != 'success'
+        run: exit 1
