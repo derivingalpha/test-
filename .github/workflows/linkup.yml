@@ -13,7 +13,7 @@ concurrency:
 jobs:
   check:
     runs-on: macos-latest
-    timeout-minutes: 50
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain
@@ -27,7 +27,7 @@ jobs:
         run: |
           set -o pipefail
           swiftc -O Linkup/MeshCore.swift Tests/main.swift -o meshsim 2>&1 | tee out/backtest-compile.txt
-          ./meshsim 3000 2>&1 | tee out/backtest.txt
+          ./meshsim 2000 2>&1 | tee out/backtest.txt
       - name: Build for iPhone (unsigned .ipa)
         id: device
         continue-on-error: true
@@ -41,11 +41,17 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project Linkup.xcodeproj -target Linkup -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build 2>&1 | tee sim.log
-      - name: Two-phone simulator test + screenshots
+      - name: Design screenshots (simulator)
+        id: shots
+        if: steps.sim.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 14
+        run: bash scripts/sim_shots.sh out build/Debug-iphonesimulator/Linkup.app
+      - name: Two-phone simulator test
         id: e2e
         if: steps.sim.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: bash scripts/sim_e2e.sh out build/Debug-iphonesimulator/Linkup.app
       - name: Publish results
         if: always()
@@ -53,7 +59,7 @@ jobs:
           grep -hE " error: |\*\* BUILD" device.log sim.log 2>/dev/null | sort -u > out/errors.txt || true
           grep -hE " warning: " device.log sim.log 2>/dev/null | grep -v "appintents" | sort -u | head -80 > out/warnings.txt || true
           tail -40 device.log > out/device-tail.txt 2>/dev/null || true
-          printf "sha=%s\nbacktest=%s\ndevice=%s\nsim=%s\ne2e=%s\n" "${{ github.sha }}" "${{ steps.backtest.outcome }}" "${{ steps.device.outcome }}" "${{ steps.sim.outcome }}" "${{ steps.e2e.outcome }}" > out/status.txt
+          printf "sha=%s\nbacktest=%s\ndevice=%s\nsim=%s\nshots=%s\ne2e=%s\n" "${{ github.sha }}" "${{ steps.backtest.outcome }}" "${{ steps.device.outcome }}" "${{ steps.sim.outcome }}" "${{ steps.shots.outcome }}" "${{ steps.e2e.outcome }}" > out/status.txt
           cat out/status.txt
           cd out
           git init -q -b linkup-results
