@@ -1,0 +1,10 @@
+[00:25:07] booting 8670E6AF-5319-4748-8377-A0562972F623
+[00:28:56] booted 8670E6AF-5319-4748-8377-A0562972F623 (rc=0)
+[00:30:07] installed on 8670E6AF-5319-4748-8377-A0562972F623
+[00:30:17] launched on 8670E6AF-5319-4748-8377-A0562972F623 -demo
+[00:30:37] screenshot demo-chat.png
+[00:30:40] launched on 8670E6AF-5319-4748-8377-A0562972F623 -demo -showCrew
+[00:30:53] screenshot demo-crew.png
+[00:30:56] launched on 8670E6AF-5319-4748-8377-A0562972F623 
+[00:31:05] screenshot demo-setup.png
+[00:31:10] SHOTS OK

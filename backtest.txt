@@ -1,0 +1,12 @@
+Linkup mesh backtest
+  PASS  line of 6 phones
+  PASS  crowd splits and re-joins
+  PASS  friend arrives late
+  PASS  strangers on another crew code
+  PASS  app killed and relaunched
+  PASS  8 phones, no message storm
+  PASS  voice notes, junk and truncated data
+  PASS  history cap and 12h pruning
+  PASS  phone clocks out of sync
+  PASS  2000 random crowds: 146591 messages, 177923 link drops, 3922 app relaunches, worst 96 radio sends per message
+34058 checks, 0 failures, 109.3s

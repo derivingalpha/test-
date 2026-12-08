@@ -1,0 +1,40 @@
+Ld /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/Linkup normal (in target 'Linkup' from project 'Linkup')
+    cd /Users/runner/work/test-/test-
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0 -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -Os -L/Users/runner/work/test-/test-/build/EagerLinkingTBDs/Release-iphoneos -L/Users/runner/work/test-/test-/build/Release-iphoneos -F/Users/runner/work/test-/test-/build/EagerLinkingTBDs/Release-iphoneos -F/Users/runner/work/test-/test-/build/Release-iphoneos -filelist /Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/Objects-normal/arm64/Linkup.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/Objects-normal/arm64/Linkup_lto.o -Xlinker -dependency_info -Xlinker /Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/Objects-normal/arm64/Linkup_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/Objects-normal/arm64/Linkup.swiftmodule @/Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/Objects-normal/arm64/Linkup-linker-args.resp -o /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/Linkup
+
+ExtractAppIntentsMetadata (in target 'Linkup' from project 'Linkup')
+    cd /Users/runner/work/test-/test-
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.2Qnccj/Metal.xctoolchain --module-name Linkup --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 16.0 --bundle-identifier com.harshyadav.linkup.k7q2 --output /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app --target-triple arm64-apple-ios16.0 --binary-file /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/Linkup --dependency-file /Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/Objects-normal/arm64/Linkup_dependency_info.dat --stringsdata-file /Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/Objects-normal/arm64/Linkup.SwiftFileList --metadata-file-list /Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/Linkup.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/Linkup.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/Objects-normal/arm64/Linkup.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-08 00:24:37.516 appintentsmetadataprocessor[4520:17321] Starting appintentsmetadataprocessor export
+2026-12-08 00:24:37.544 appintentsmetadataprocessor[4520:17321] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app (in target 'Linkup' from project 'Linkup')
+    cd /Users/runner/work/test-/test-
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/Linkup --scan-folder /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/Frameworks --scan-folder /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/PlugIns --scan-folder /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/SystemExtensions --scan-folder /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/Extensions --platform iphoneos --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.2Qnccj/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+GenerateDSYMFile /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app.dSYM /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/Linkup (in target 'Linkup' from project 'Linkup')
+    cd /Users/runner/work/test-/test-
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/Linkup -o /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app.dSYM
+
+AppIntentsSSUTraining (in target 'Linkup' from project 'Linkup')
+    cd /Users/runner/work/test-/test-
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/Info.plist --temp-dir-path /Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/ssu --bundle-id com.harshyadav.linkup.k7q2 --product-path /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app --extracted-metadata-path /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/Metadata.appintents --metadata-file-list /Users/runner/work/test-/test-/build/Linkup.build/Release-iphoneos/Linkup.build/Linkup.DependencyMetadataFileList --source-file /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app/Info.plist --archive-ssu-assets
+2026-12-08 00:24:37.609 appintentsnltrainingprocessor[4547:17373] Parsing options for appintentsnltrainingprocessor
+2026-12-08 00:24:37.610 appintentsnltrainingprocessor[4547:17373] Starting AppIntents SSU YAML Generation
+2026-12-08 00:24:37.616 appintentsnltrainingprocessor[4547:17373] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app (in target 'Linkup' from project 'Linkup')
+    cd /Users/runner/work/test-/test-
+    builtin-RegisterExecutionPolicyException /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app
+
+Validate /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app (in target 'Linkup' from project 'Linkup')
+    cd /Users/runner/work/test-/test-
+    builtin-validationUtility /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app -validate-for-store -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app (in target 'Linkup' from project 'Linkup')
+    cd /Users/runner/work/test-/test-
+    /usr/bin/touch -c /Users/runner/work/test-/test-/build/Release-iphoneos/Linkup.app
+
+** BUILD SUCCEEDED **
+

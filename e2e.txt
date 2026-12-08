@@ -1,0 +1,19 @@
+[00:31:11] simulators: 8670E6AF-5319-4748-8377-A0562972F623 D549B314-B6F9-409C-96DA-7AB35CD691EC
+[00:31:11] booting 8670E6AF-5319-4748-8377-A0562972F623
+[00:32:03] booted 8670E6AF-5319-4748-8377-A0562972F623 (rc=0)
+[00:32:20] installed on 8670E6AF-5319-4748-8377-A0562972F623
+[00:32:24] booting D549B314-B6F9-409C-96DA-7AB35CD691EC
+[00:39:45] booted D549B314-B6F9-409C-96DA-7AB35CD691EC (rc=142)
+[00:40:57] installed on D549B314-B6F9-409C-96DA-7AB35CD691EC
+[00:41:08] round 1: both phones chatting (each sends 6 texts + a voice note)
+[00:43:39] launch failed on 8670E6AF-5319-4748-8377-A0562972F623 -autotest Asha
+[00:44:52] launched on D549B314-B6F9-409C-96DA-7AB35CD691EC -autotest Bilal
+[00:45:40] mid: Bilal {"crew":["Asha"],"error":"","connected":1,"name":"Bilal","fromOthers":10,"voiceFromOthers":1,"messages":17}
+[00:45:40] round 2: Bilal's app is killed; Asha sends 3 more while he's gone
+[00:46:21] round 3: Bilal reopens the app and must catch up on the 3 he missed
+[00:46:24] launched on D549B314-B6F9-409C-96DA-7AB35CD691EC -autotest Bilal
+[00:47:40] Asha:  {"fromOthers":17,"voiceFromOthers":2,"messages":27,"connected":1,"error":"","crew":["Bilal"],"name":"Asha"}
+[00:47:41] Bilal: {"messages":27,"name":"Bilal","error":"","connected":1,"fromOthers":10,"voiceFromOthers":1,"crew":["Asha"]}
+[00:47:44] screenshot e2e-asha.png
+[00:47:47] screenshot e2e-bilal.png
+[00:47:50] E2E PASS

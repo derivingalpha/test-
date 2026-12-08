@@ -1,0 +1,6 @@
+sha=a3a0facb9220d4c5d747685ae674da2259ba2d03
+backtest=success
+device=success
+sim=success
+shots=success
+e2e=success
