@@ -138,6 +138,13 @@ private struct MessageList: View {
                 .padding(.bottom, 12)
             }
             .scrollDismissesKeyboard(.interactively)
+            .mask(
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [Color.black.opacity(0), Color.black], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 22)
+                    Rectangle().fill(Color.black)
+                }
+            )
             .onChange(of: mesh.messages.last?.id) { _ in
                 guard let last = mesh.messages.last else { return }
                 withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(last.id, anchor: .bottom) }

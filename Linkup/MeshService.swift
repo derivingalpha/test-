@@ -224,6 +224,7 @@ final class MeshService: NSObject, ObservableObject {
             guard let self = self else { timer.invalidate(); return }
             round += 1
             if round <= 6 { self.sendText("autotest \(round) from \(self.myName)") }
+            if round >= 15 && round <= 17 { self.sendText("late \(round - 14) from \(self.myName)") }
             if round == 3 { self.sendVoice(Data(repeating: 7, count: 6000), duration: 2) }
             self.writeSelftest()
         }

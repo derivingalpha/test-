@@ -36,7 +36,7 @@ shot() { # udid file
 
 launch() { # udid args...
   local D=$1; shift
-  t 60 xcrun simctl launch "$D" "$BUNDLE" "$@" >/dev/null 2>&1 && log "launched on $D $*" || log "launch failed on $D $*"
+  t 150 xcrun simctl launch "$D" "$BUNDLE" "$@" >/dev/null 2>&1 && log "launched on $D $*" || log "launch failed on $D $*"
 }
 
 quit() { t 20 xcrun simctl terminate "$1" "$BUNDLE" >/dev/null 2>&1 || true; }
