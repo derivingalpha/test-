@@ -7,6 +7,7 @@ on:
       from: { description: 'From (YYYY-MM-DD)', required: true }
       to: { description: 'To (YYYY-MM-DD)', required: true }
       symbols: { description: 'Symbols, comma-separated (blank: symbols.txt)', required: false, default: '' }
+      probe: { description: 'Diagnostics only (true / blank)', required: false, default: '' }
 permissions:
   contents: write
 concurrency:
@@ -23,7 +24,7 @@ jobs:
       - name: Read NSE
         continue-on-error: true
         timeout-minutes: 40
-        run: node nse-relay/backfill.mjs --from "${{ inputs.from }}" --to "${{ inputs.to }}" --out "backfill-${{ inputs.from }}-${{ inputs.to }}.json" ${{ inputs.symbols && format('--symbols {0}', inputs.symbols) || '' }}
+        run: node nse-relay/backfill.mjs --from "${{ inputs.from }}" --to "${{ inputs.to }}" --out "backfill-${{ inputs.from }}-${{ inputs.to }}.json" ${{ inputs.symbols && format('--symbols {0}', inputs.symbols) || '' }} ${{ inputs.probe && '--probe' || '' }}
       - name: Publish
         if: always()
         run: |

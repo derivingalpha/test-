@@ -33,6 +33,24 @@ async function get(url, headers = {}, ms = 20000) {
   } finally { clearTimeout(t); }
 }
 let cookie = '';
+// diagnostics (--probe): how NSE answers one request — headers time, status, type, body size and time
+if (args.includes('--probe')) {
+  const t0 = Date.now();
+  for (const u of ['https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml']) { try { const r = await get(u, { Accept: 'application/rss+xml, application/xml, text/xml, */*' }); console.log(`rss ${r.status} ${r.body.length}B ${Date.now() - t0}ms`); } catch (e) { console.log('rss', e.message); } }
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
+  try {
+    const h = await fetch(HOME, { headers: { 'User-Agent': UA, Accept: 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.9' }, signal: ctl.signal, redirect: 'follow' });
+    const ck = (h.headers.getSetCookie?.() || []).map(c => c.split(';')[0].trim()).filter(Boolean).join('; ');
+    console.log(`home ${h.status} cookies=${ck.split(';').length} ${Date.now() - t0}ms`);
+    const t1 = Date.now();
+    const r = await fetch(`${API}?index=equities&symbol=${SYMBOLS[0]}&from_date=${dmyP(FROM)}&to_date=${dmyP(TO)}`, { headers: { 'User-Agent': UA, Accept: 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', Referer: HOME, Cookie: ck }, signal: ctl.signal, redirect: 'follow' });
+    console.log(`api headers ${r.status} ${r.headers.get('content-type')} len=${r.headers.get('content-length')} enc=${r.headers.get('content-encoding')} te=${r.headers.get('transfer-encoding')} ${Date.now() - t1}ms`);
+    const b = await r.text();
+    console.log(`api body ${b.length}B ${Date.now() - t1}ms: ${b.slice(0, 160).replace(/\s+/g, ' ')}`);
+  } catch (e) { console.log('probe error', e.message); } finally { clearTimeout(tm); }
+  process.exit(0);
+}
+function dmyP(d) { return `${d.slice(8, 10)}-${d.slice(5, 7)}-${d.slice(0, 4)}`; }
 async function warm() {
   const home = await get(HOME, { Accept: 'text/html,application/xhtml+xml' });
   cookie = home.cookies.map(c => c.split(';')[0].trim()).filter(Boolean).join('; ');
