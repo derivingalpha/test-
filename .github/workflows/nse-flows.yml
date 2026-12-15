@@ -1,0 +1,35 @@
+name: nse-flows
+# Institutional flows for the HSL IT tracker: NSE's FII/DII cash-market activity (each trading day) and NSDL's
+# fortnightly sector-wise FPI data (the IT sector), accumulated in flows.json on the `nse-flows` branch.
+on:
+  schedule:
+    - cron: '23 13 * * 1-5'   # 18:53 IST, after NSE posts the day's provisional figures
+    - cron: '41 3 * * *'      # 09:11 IST, catch-up (and NSDL's fortnightly reports)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nse-flows
+  cancel-in-progress: false
+jobs:
+  flows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: nse-relay
+      - name: Previous flows
+        run: |
+          if git fetch -q --depth=1 origin nse-flows 2>/dev/null; then git show origin/nse-flows:flows.json > prev.json; else echo '{}' > prev.json; fi
+      - name: Read NSE and NSDL
+        run: node nse-relay/flows.mjs --prev prev.json --out flows.json
+      - name: Publish
+        run: |
+          mkdir -p "$RUNNER_TEMP/pub" && cp flows.json "$RUNNER_TEMP/pub/" && cd "$RUNNER_TEMP/pub"
+          git init -q -b nse-flows
+          git config user.name "nse-relay"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add flows.json
+          git commit -qm "Flows $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nse-flows

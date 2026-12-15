@@ -1,0 +1,159 @@
+#!/usr/bin/env node
+/**
+ * Institutional flows relay — run on GitHub's runners (NSE and NSDL refuse the tracker's host), output kept on the
+ * `nse-flows` branch as flows.json, history accumulated run after run.
+ *
+ *  1. NSE: FII/FPI and DII buy / sell / net in the cash market, provisional, per trading day (NSE's own
+ *     "FII & DII trading activity" list, https://www.nseindia.com/reports/fii-dii).
+ *  2. NSDL: fortnightly sector-wise FPI investment — the Information Technology sector's net equity investment per
+ *     fortnight and its assets under custody, plus the all-sector total (the reports on fpi.nsdl.co.in; INR crore and
+ *     USD million as NSDL prints them).
+ *
+ *   node flows.mjs --prev prev.json --out flows.json [--fortnights 26]
+ * Node 18+, no dependencies.
+ */
+import fs from 'fs';
+
+const args = process.argv.slice(2);
+const arg = (k, d = '') => { const i = args.indexOf(`--${k}`); return i >= 0 ? (args[i + 1] ?? '') : d; };
+const OUT = arg('out', 'flows.json');
+const PREV = arg('prev', OUT);
+const FORTNIGHTS = Number(arg('fortnights', '26'));
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+async function get(url, headers = {}, ms = 30000) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try { return await fetch(url, { headers: { 'User-Agent': UA, Accept: '*/*', 'Accept-Language': 'en-US,en;q=0.9', ...headers }, signal: ctl.signal, redirect: 'follow' }); }
+  finally { clearTimeout(t); }
+}
+
+// ---------------- NSE FII / DII ----------------
+const NSE_HOME = 'https://www.nseindia.com/reports/fii-dii';
+const NSE_API = 'https://www.nseindia.com/api/fiidiiTradeReact';
+const num = v => { const n = Number(String(v ?? '').replace(/,/g, '')); return Number.isFinite(n) ? n : null; };
+const nseDay = s => { const m = String(s || '').match(/(\d{1,2})-([A-Za-z]{3})-(\d{4})/); const i = m ? MON.indexOf(m[2].toLowerCase()) : -1; return m && i >= 0 ? `${m[3]}-${String(i + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}` : null; };
+
+/** NSE's list → { date, fii: {buy, sell, net}, dii: {...} } (₹ crore) */
+export function readFiiDii(rows) {
+  const out = {};
+  for (const r of Array.isArray(rows) ? rows : []) {
+    const day = nseDay(r.date);
+    if (!day) continue;
+    const k = /dii/i.test(r.category || '') ? 'dii' : /fii|fpi/i.test(r.category || '') ? 'fii' : null;
+    if (!k) continue;
+    (out[day] ||= { date: day })[k] = { buy: num(r.buyValue), sell: num(r.sellValue), net: num(r.netValue) };
+  }
+  return Object.values(out);
+}
+
+async function nseFiiDii() {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      if (attempt) await sleep(45_000);
+      const home = await get(NSE_HOME, { Accept: 'text/html,application/xhtml+xml' });
+      const raw = typeof home.headers.getSetCookie === 'function' ? home.headers.getSetCookie() : [];
+      const cookie = raw.map(c => c.split(';')[0].trim()).filter(Boolean).join('; ');
+      await home.arrayBuffer().catch(() => undefined);
+      await sleep(1500);
+      const res = await get(NSE_API, { Referer: NSE_HOME, Accept: 'application/json, text/plain, */*', Cookie: cookie });
+      const txt = await res.text();
+      if (!res.ok || !/^\s*[[{]/.test(txt)) continue;
+      return { ok: true, status: res.status, days: readFiiDii(JSON.parse(txt)) };
+    } catch (e) { if (attempt) return { ok: false, error: String(e?.message || e).slice(0, 160), days: [] }; }
+  }
+  return { ok: false, error: 'NSE refused', days: [] };
+}
+
+// ---------------- NSDL fortnightly sector-wise FPI ----------------
+/** fortnight ends going back from `from`: the 15th and the last day of each month */
+export function fortnightEnds(from, n) {
+  const out = [];
+  let y = from.getUTCFullYear(), m = from.getUTCMonth();
+  const last = (yy, mm) => new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate();
+  let ends = [last(y, m), 15];
+  while (out.length < n) {
+    for (const d of ends) { const dt = new Date(Date.UTC(y, m, d)); if (dt <= from && out.length < n) out.push(dt); }
+    m--; if (m < 0) { m = 11; y--; }
+    ends = [last(y, m), 15];
+  }
+  return out;
+}
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** NSDL has named the files several ways over the years: try them in turn */
+export function nsdlUrls(d) {
+  const day = String(d.getUTCDate()).padStart(2, '0'), y = d.getUTCFullYear(), mi = d.getUTCMonth();
+  const m3 = MONTH_NAMES[mi].slice(0, 3), full = MONTH_NAMES[mi];
+  const base = 'https://www.fpi.nsdl.co.in/web/StaticReports/Fortnightly_Sector_wise_FII_Investment_Data/FIIInvestSector_';
+  return [...new Set([`${m3}${day}${y}`, `${full}${day}${y}`, `${m3.toUpperCase()}${day}${y}`, `${m3}${Number(day)}${y}`])].map(s => `${base}${s}.html`);
+}
+
+const cellText = h => h.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+/**
+ * One NSDL report → the IT sector's and the total's equity figures. The table has four blocks (AUC at the start, net
+ * investment in each half, AUC at the end), each in INR crore then USD million, each with k columns whose first is
+ * Equity (k = 3, 4 or 5 depending on the era: Equity, Debt[, Debt VRR][, Hybrid], Total).
+ */
+export function readNsdl(html) {
+  const head = cellText((html.match(/Net Investment[^<]{0,60}/gi) || []).join(' | '));
+  const periods = [...head.matchAll(/Net Investment\s+([A-Za-z]+ \d{1,2}\s*-\s*\d{1,2}, \d{4})/gi)].map(m => m[1].replace(/\s+/g, ' '));
+  const rows = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map(r => [...r[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(c => cellText(c[1])));
+  const pick = re => rows.find(r => r.some(c => re.test(c)) && r.filter(c => /^-?[\d,]+$/.test(c)).length >= 16);
+  const parse = r => {
+    if (!r) return null;
+    const nums = r.filter(c => /^-?[\d,]+$/.test(c)).map(c => Number(c.replace(/,/g, '')));
+    // a leading serial number is not a figure
+    const vals = nums.length % 8 === 1 ? nums.slice(1) : nums;
+    if (vals.length % 8) return null;
+    const k = vals.length / 8, eq = b => vals[b * k];
+    return { aucStartInr: eq(0), aucStartUsd: eq(1), net1Inr: eq(2), net1Usd: eq(3), net2Inr: eq(4), net2Usd: eq(5), aucEndInr: eq(6), aucEndUsd: eq(7) };
+  };
+  const it = parse(pick(/^Information Technology$/i)), total = parse(pick(/^(Grand )?Total$/i));
+  return it ? { periods, it, total } : null;
+}
+
+async function nsdl(ends, have) {
+  const out = [], errors = [];
+  for (const d of ends) {
+    const key = d.toISOString().slice(0, 10);
+    if (have.has(key)) continue;
+    let got = null;
+    for (const url of nsdlUrls(d)) {
+      try {
+        const res = await get(url, { Accept: 'text/html' }, 20000);
+        if (!res.ok) { await res.arrayBuffer().catch(() => undefined); continue; }
+        const r = readNsdl(await res.text());
+        if (r) { got = { end: key, url, ...r }; break; }
+      } catch (e) { errors.push(`${key}: ${String(e?.message || e).slice(0, 60)}`); }
+      await sleep(400);
+    }
+    if (got) out.push(got); else errors.push(`${key}: no report`);
+  }
+  return { out, errors };
+}
+
+// ---------------- run ----------------
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const prev = fs.existsSync(PREV) ? JSON.parse(fs.readFileSync(PREV, 'utf8') || '{}') : {};
+  const daily = new Map((prev.fiidii || []).map(d => [d.date, d]));
+  const n = await nseFiiDii();
+  for (const d of n.days) daily.set(d.date, d);
+  const sector = new Map((prev.itSector || []).map(s => [s.end, s]));
+  // the latest fortnight is re-read until both of its halves are in (NSDL posts a few days after the period)
+  const ends = fortnightEnds(new Date(), FORTNIGHTS);
+  const have = new Set([...sector.keys()].filter(k => k < ends[0].toISOString().slice(0, 10)));
+  const s = await nsdl(ends, have);
+  for (const x of s.out) sector.set(x.end, x);
+  const snap = {
+    schema: 1, updatedAt: new Date().toISOString(),
+    sources: { fiidii: NSE_HOME, nsdl: 'https://www.fpi.nsdl.co.in/web/Reports/Archive.aspx' },
+    nse: { ok: n.ok, error: n.error || null, read: n.days.length },
+    nsdlRun: { read: s.out.length, errors: s.errors.slice(0, 20) },
+    fiidii: [...daily.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-500),
+    itSector: [...sector.values()].sort((a, b) => a.end.localeCompare(b.end)).slice(-120),
+  };
+  fs.writeFileSync(OUT, JSON.stringify(snap));
+  console.log(JSON.stringify({ updatedAt: snap.updatedAt, nse: snap.nse, nsdl: snap.nsdlRun, days: snap.fiidii.length, fortnights: snap.itSector.length }));
+}
