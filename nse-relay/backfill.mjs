@@ -2,7 +2,7 @@
 /**
  * One-off backfill of NSE's per-symbol announcements list for a date range (the list nseindia.com shows under
  * Corporate Filings › Announcements), for the symbols in symbols.txt — the filings the tracker missed while its live
- * state was being lost. Read month by month, politely (one request at a time, 1.5 s apart, a fresh cookie if refused).
+ * state was being lost. Read week by week, politely (one request at a time, 1.5 s apart, a fresh cookie if refused).
  *
  *   node backfill.mjs --from 2026-10-01 --to 2026-12-15 --out backfill.json
  * Node 18+, no dependencies. Rows keep NSE's field names (symbol, an_dt, sort_date, sm_name, desc, attchmntText,
@@ -40,9 +40,11 @@ async function warm() {
 }
 // month windows inside [FROM, TO]
 const dmy = d => `${d.slice(8, 10)}-${d.slice(5, 7)}-${d.slice(0, 4)}`;
+// 7-day windows, the span the live relay's hourly catch-up reads (longer spans go unanswered from GitHub's runners)
+const DAYS = Number(arg('days', '7'));
 const windows = [];
 for (let a = FROM; a <= TO;) {
-  const end = new Date(Date.UTC(+a.slice(0, 4), +a.slice(5, 7), 0)).toISOString().slice(0, 10); // month end
+  const end = new Date(Date.parse(a) + (DAYS - 1) * 86400000).toISOString().slice(0, 10);
   const b = end < TO ? end : TO;
   windows.push([a, b]);
   a = new Date(Date.parse(b) + 86400000).toISOString().slice(0, 10);
