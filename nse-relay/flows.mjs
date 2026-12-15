@@ -32,6 +32,7 @@ async function get(url, headers = {}, ms = 30000) {
 
 // ---------------- NSE FII / DII ----------------
 const NSE_HOME = 'https://www.nseindia.com/reports/fii-dii';
+const NSE_WARM = 'https://www.nseindia.com/companies-listing/corporate-filings-financial-results'; // the page the results relay warms up on
 const NSE_API = 'https://www.nseindia.com/api/fiidiiTradeReact';
 const num = v => { const n = Number(String(v ?? '').replace(/,/g, '')); return Number.isFinite(n) ? n : null; };
 const nseDay = s => { const m = String(s || '').match(/(\d{1,2})-([A-Za-z]{3})-(\d{4})/); const i = m ? MON.indexOf(m[2].toLowerCase()) : -1; return m && i >= 0 ? `${m[3]}-${String(i + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}` : null; };
@@ -53,12 +54,12 @@ async function nseFiiDii() {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       if (attempt) await sleep(45_000);
-      const home = await get(NSE_HOME, { Accept: 'text/html,application/xhtml+xml' });
+      const home = await get(attempt ? NSE_HOME : NSE_WARM, { Accept: 'text/html,application/xhtml+xml' }, 60000);
       const raw = typeof home.headers.getSetCookie === 'function' ? home.headers.getSetCookie() : [];
       const cookie = raw.map(c => c.split(';')[0].trim()).filter(Boolean).join('; ');
       await home.arrayBuffer().catch(() => undefined);
       await sleep(1500);
-      const res = await get(NSE_API, { Referer: NSE_HOME, Accept: 'application/json, text/plain, */*', Cookie: cookie });
+      const res = await get(NSE_API, { Referer: NSE_HOME, Accept: 'application/json, text/plain, */*', Cookie: cookie }, 60000);
       const txt = await res.text();
       if (!res.ok || !/^\s*[[{]/.test(txt)) continue;
       return { ok: true, status: res.status, days: readFiiDii(JSON.parse(txt)) };
@@ -110,8 +111,9 @@ export function readNsdl(html) {
     const k = vals.length / 8, eq = b => vals[b * k];
     return { aucStartInr: eq(0), aucStartUsd: eq(1), net1Inr: eq(2), net1Usd: eq(3), net2Inr: eq(4), net2Usd: eq(5), aucEndInr: eq(6), aucEndUsd: eq(7) };
   };
-  const it = parse(pick(/^Information Technology$/i)), total = parse(pick(/^(Grand )?Total$/i));
-  return it ? { periods, it, total } : null;
+  const itRow = pick(/^Information Technology$/i), totRow = pick(/^(Grand )?Total$/i);
+  const it = parse(itRow), total = parse(totRow);
+  return it ? { periods: [...new Set(periods)], it, total, raw: { it: itRow, total: totRow } } : null;
 }
 
 async function nsdl(ends, have) {
