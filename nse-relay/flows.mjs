@@ -154,12 +154,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const have = new Set([...sector.keys()].filter(k => k < ends[Math.min(2, ends.length - 1)].toISOString().slice(0, 10)));
   const s = await nsdl(ends, have);
   for (const x of s.out) sector.set(x.end, x);
+  // NSDL's daily FPI page (the FPI flows of each day, published the next day): kept as text to build its reader
+  let probe = null;
+  try { const r = await get('https://www.fpi.nsdl.co.in/web/Reports/Latest.aspx', { Accept: 'text/html' }, 30000); const t = await r.text(); probe = { status: r.status, rows: [...t.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map(x => [...x[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(c => cellText(c[1]))).filter(r => r.length).slice(0, 80) }; } catch (e) { probe = { error: String(e?.message || e) }; }
   const snap = {
     schema: 1, updatedAt: new Date().toISOString(),
     sources: { fiidii: NSE_HOME, nsdl: 'https://www.fpi.nsdl.co.in/web/Reports/Archive.aspx' },
     nse: { ok: n.ok, error: n.error || null, read: n.days.length, log: n.log || [] },
     nsdlRun: { read: s.out.length, errors: s.errors.slice(0, 20) },
     fiidii: [...daily.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-500),
+    probe,
     itSector: [...sector.values()].sort((a, b) => a.end.localeCompare(b.end)).slice(-120),
   };
   fs.writeFileSync(OUT, JSON.stringify(snap));
