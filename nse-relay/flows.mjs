@@ -9,6 +9,8 @@
  *     fortnight and its assets under custody, plus the all-sector total (the reports on fpi.nsdl.co.in; INR crore and
  *     USD million as NSDL prints them).
  *
+ *  3. Yahoo: the next earnings date of the global IT peers (ACN, CTSH, CAP.PA, IBM, EPAM, GLOB, DXC, KD, GIB).
+ *
  *   node flows.mjs --prev prev.json --out flows.json [--fortnights 26]
  * Node 18+, no dependencies.
  */
@@ -163,6 +165,27 @@ async function nsdl(ends, have) {
   return { out, errors };
 }
 
+// ---------------- global peers' next earnings dates (the tracker's host gets no Yahoo crumb) ----------------
+export const PEERS = ['ACN', 'CTSH', 'CAP.PA', 'IBM', 'EPAM', 'GLOB', 'DXC', 'KD', 'GIB'];
+async function yahooEarnings(symbols) {
+  const jar = new Map();
+  const keep = r => { for (const c of r.headers.getSetCookie?.() || []) { const [kv] = c.split(';'); const i = kv.indexOf('='); if (i > 0) jar.set(kv.slice(0, i).trim(), kv.slice(i + 1).trim()); } };
+  const cookie = () => [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
+  try { keep(await get('https://fc.yahoo.com/', { Accept: 'text/html' }, 15000)); } catch { /* 404 still sets the cookie */ }
+  const cr = await get('https://query2.finance.yahoo.com/v1/test/getcrumb', jar.size ? { Cookie: cookie() } : {}, 15000);
+  const crumb = (await cr.text()).trim();
+  if (!cr.ok || !crumb || crumb.length > 40 || /\s|</.test(crumb)) throw new Error(`crumb: HTTP ${cr.status}`);
+  const fields = 'shortName,longName,earningsTimestamp,earningsTimestampStart,earningsTimestampEnd,earningsCallTimestampStart,isEarningsDateEstimate';
+  const r = await get(`https://query2.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(symbols.join(','))}&fields=${fields}&crumb=${encodeURIComponent(crumb)}`, { Cookie: cookie(), Accept: 'application/json' }, 20000);
+  if (!r.ok) throw new Error(`quote: HTTP ${r.status}`);
+  const j = await r.json();
+  const n = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  return (j?.quoteResponse?.result || []).map(q => {
+    const start = n(q.earningsTimestampStart) ?? n(q.earningsTimestamp);
+    return start ? { y: q.symbol, name: q.shortName || q.longName || null, start: start * 1000, end: n(q.earningsTimestampEnd) ? q.earningsTimestampEnd * 1000 : null, call: n(q.earningsCallTimestampStart) ? q.earningsCallTimestampStart * 1000 : null, estimate: q.isEarningsDateEstimate === true } : null;
+  }).filter(Boolean);
+}
+
 // ---------------- run ----------------
 if (import.meta.url === `file://${process.argv[1]}`) {
   const prev = fs.existsSync(PREV) ? JSON.parse(fs.readFileSync(PREV, 'utf8') || '{}') : {};
@@ -185,6 +208,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const d = readNsdlDaily(rows);
     if (d) { fpiDaily.set(d.date, d); nsdlDaily = { ok: true, date: d.date }; } else nsdlDaily = { ok: false, error: `HTTP ${r.status}: page not read` };
   } catch (e) { nsdlDaily = { ok: false, error: String(e?.message || e).slice(0, 120) }; }
+  // next earnings dates of the global peers (Yahoo, as its own pages show them); the previous list is kept on a failure
+  let peerEarnings = prev.peerEarnings || { rows: [] };
+  try {
+    const rows = await yahooEarnings(PEERS);
+    peerEarnings = rows.length ? { at: new Date().toISOString(), source: 'Yahoo Finance quote (earnings date fields)', rows, error: null } : { ...peerEarnings, error: 'no dates returned' };
+  } catch (e) { peerEarnings = { ...peerEarnings, error: String(e?.message || e).slice(0, 120) }; }
   const snap = {
     schema: 1, updatedAt: new Date().toISOString(),
     sources: { fiidii: NSE_HOME, nsdl: 'https://www.fpi.nsdl.co.in/web/Reports/Archive.aspx', nsdlDaily: 'https://www.fpi.nsdl.co.in/web/Reports/Latest.aspx' },
@@ -194,7 +223,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     nsdlDaily,
     fpiDaily: [...fpiDaily.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-500),
     itSector: [...sector.values()].sort((a, b) => a.end.localeCompare(b.end)).slice(-120),
+    peerEarnings,
   };
   fs.writeFileSync(OUT, JSON.stringify(snap));
-  console.log(JSON.stringify({ updatedAt: snap.updatedAt, nse: snap.nse, nsdl: snap.nsdlRun, days: snap.fiidii.length, fortnights: snap.itSector.length }));
+  console.log(JSON.stringify({ updatedAt: snap.updatedAt, nse: snap.nse, nsdl: snap.nsdlRun, days: snap.fiidii.length, fortnights: snap.itSector.length, peers: snap.peerEarnings.rows?.length || 0, peerError: snap.peerEarnings.error || null }));
 }
