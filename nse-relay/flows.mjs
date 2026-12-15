@@ -51,21 +51,27 @@ export function readFiiDii(rows) {
 }
 
 async function nseFiiDii() {
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const log = [];
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const t0 = Date.now();
     try {
-      if (attempt) await sleep(45_000);
-      const home = await get(attempt ? NSE_HOME : NSE_WARM, { Accept: 'text/html,application/xhtml+xml' }, 60000);
+      if (attempt) await sleep(30_000);
+      const warm = [NSE_WARM, 'https://www.nseindia.com/', NSE_HOME][attempt];
+      const home = await get(warm, { Accept: 'text/html,application/xhtml+xml' }, 45000);
       const raw = typeof home.headers.getSetCookie === 'function' ? home.headers.getSetCookie() : [];
       const cookie = raw.map(c => c.split(';')[0].trim()).filter(Boolean).join('; ');
       await home.arrayBuffer().catch(() => undefined);
-      await sleep(1500);
-      const res = await get(NSE_API, { Referer: NSE_HOME, Accept: 'application/json, text/plain, */*', Cookie: cookie }, 60000);
+      log.push(`warm ${attempt} HTTP ${home.status} ${Date.now() - t0}ms cookies ${raw.length}`);
+      await sleep(2000);
+      const t1 = Date.now();
+      const res = await get(NSE_API, { Referer: NSE_HOME, Accept: 'application/json, text/plain, */*', 'X-Requested-With': 'XMLHttpRequest', Cookie: cookie }, 45000);
       const txt = await res.text();
+      log.push(`api HTTP ${res.status} ${Date.now() - t1}ms ${txt.slice(0, 40).replace(/\s+/g, ' ')}`);
       if (!res.ok || !/^\s*[[{]/.test(txt)) continue;
-      return { ok: true, status: res.status, days: readFiiDii(JSON.parse(txt)) };
-    } catch (e) { if (attempt) return { ok: false, error: String(e?.message || e).slice(0, 160), days: [] }; }
+      return { ok: true, status: res.status, days: readFiiDii(JSON.parse(txt)), log };
+    } catch (e) { log.push(`attempt ${attempt}: ${String(e?.message || e).slice(0, 80)} after ${Date.now() - t0}ms`); }
   }
-  return { ok: false, error: 'NSE refused', days: [] };
+  return { ok: false, error: log.at(-1) || 'NSE refused', log, days: [] };
 }
 
 // ---------------- NSDL fortnightly sector-wise FPI ----------------
@@ -151,7 +157,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const snap = {
     schema: 1, updatedAt: new Date().toISOString(),
     sources: { fiidii: NSE_HOME, nsdl: 'https://www.fpi.nsdl.co.in/web/Reports/Archive.aspx' },
-    nse: { ok: n.ok, error: n.error || null, read: n.days.length },
+    nse: { ok: n.ok, error: n.error || null, read: n.days.length, log: n.log || [] },
     nsdlRun: { read: s.out.length, errors: s.errors.slice(0, 20) },
     fiidii: [...daily.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-500),
     itSector: [...sector.values()].sort((a, b) => a.end.localeCompare(b.end)).slice(-120),
