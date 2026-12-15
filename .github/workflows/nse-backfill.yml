@@ -1,0 +1,36 @@
+name: nse-backfill
+# One-off: NSE's per-symbol announcements list for a date range, published as backfill-<from>-<to>.json on the
+# `nse-backfill` branch, for the tracker's database build (filings its live state lost).
+on:
+  workflow_dispatch:
+    inputs:
+      from: { description: 'From (YYYY-MM-DD)', required: true }
+      to: { description: 'To (YYYY-MM-DD)', required: true }
+permissions:
+  contents: write
+concurrency:
+  group: nse-backfill
+  cancel-in-progress: false
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: nse-relay
+      - name: Read NSE
+        run: node nse-relay/backfill.mjs --from "${{ inputs.from }}" --to "${{ inputs.to }}" --out "backfill-${{ inputs.from }}-${{ inputs.to }}.json"
+      - name: Publish
+        run: |
+          f="backfill-${{ inputs.from }}-${{ inputs.to }}.json"
+          mkdir -p "$RUNNER_TEMP/pub" && cd "$RUNNER_TEMP/pub"
+          git init -q -b nse-backfill
+          git config user.name "nse-relay"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth=1 origin nse-backfill && git checkout -q -B nse-backfill FETCH_HEAD || true
+          cp "$GITHUB_WORKSPACE/$f" .
+          git add "$f"
+          git commit -qm "NSE backfill ${{ inputs.from }} to ${{ inputs.to }}"
+          git push -q origin nse-backfill
