@@ -68,11 +68,21 @@ for (let a = FROM; a <= TO;) {
   a = new Date(Date.parse(b) + 86400000).toISOString().slice(0, 10);
 }
 await warm().catch(e => console.log(`warm failed: ${e?.message || e}`));
-const rows = [], log = [];
-for (const sym of SYMBOLS) {
+// resumable: windows already read in an earlier run (--prev) are kept and not asked again
+const PREVF = arg('prev');
+const prev = PREVF && fs.existsSync(PREVF) ? JSON.parse(fs.readFileSync(PREVF, 'utf8') || '{}') : {};
+const done = new Set((prev.log || []).filter(l => l.n !== null).map(l => `${l.sym}|${l.from}|${l.to}`));
+const rows = prev.rows || []; // only windows that answered are ever written
+const log = (prev.log || []).filter(l => l.n !== null);
+let strikes = 0;
+console.log(`resuming: ${done.size} windows held, ${rows.length} rows`);
+outer: for (const sym of SYMBOLS) {
   for (const [a, b] of windows) {
+    if (done.has(`${sym}|${a}|${b}`)) continue;
+    // NSE stops answering GitHub's runners for spells: after 4 windows in a row with no answer, stop and publish
+    if (strikes >= 4) { console.log('NSE not answering: stopping, the next run resumes'); break outer; }
     let got = null, err = '';
-    for (let attempt = 0; attempt < 3 && !got; attempt++) {
+    for (let attempt = 0; attempt < 2 && !got; attempt++) {
       try {
         const res = await get(`${API}?index=equities&symbol=${encodeURIComponent(sym)}&from_date=${dmy(a)}&to_date=${dmy(b)}`, { Referer: HOME, Accept: 'application/json, text/plain, */*', Cookie: cookie });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -81,12 +91,14 @@ for (const sym of SYMBOLS) {
       } catch (e) { err = String(e?.message || e).slice(0, 80); await sleep(4000); await warm().catch(() => undefined); }
     }
     if (got) for (const r of got) rows.push({ symbol: sym, an_dt: r.an_dt || '', sort_date: r.sort_date || '', sm_name: r.sm_name || '', desc: r.desc || '', attchmntText: String(r.attchmntText || ''), attchmntFile: r.attchmntFile || '' });
-    log.push({ sym, from: a, to: b, n: got ? got.length : null, error: got ? null : err });
+    strikes = got ? 0 : strikes + 1;
+    if (got) log.push({ sym, from: a, to: b, n: got.length, error: null });
     console.log(`${sym} ${a}..${b}: ${got ? got.length : 'failed ' + err}`);
     await sleep(1200);
   }
   // written after every symbol, so a run cut short still publishes what it read
   fs.writeFileSync(OUT, JSON.stringify({ at: new Date().toISOString(), from: FROM, to: TO, symbols: SYMBOLS.length, partial: true, rows, log }));
 }
-fs.writeFileSync(OUT, JSON.stringify({ at: new Date().toISOString(), from: FROM, to: TO, symbols: SYMBOLS.length, rows, log }));
-console.log(JSON.stringify({ rows: rows.length, failed: log.filter(l => l.n === null).map(l => `${l.sym} ${l.from}`) }));
+const want = SYMBOLS.length * windows.length, have = log.length;
+fs.writeFileSync(OUT, JSON.stringify({ at: new Date().toISOString(), from: FROM, to: TO, symbols: SYMBOLS.length, complete: have === want, windows: { want, have }, rows, log }));
+console.log(JSON.stringify({ rows: rows.length, windows: `${have}/${want}`, complete: have === want }));

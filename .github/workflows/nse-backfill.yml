@@ -21,10 +21,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: nse-relay
+      - name: Previous file
+        run: |
+          f="backfill-${{ inputs.from }}-${{ inputs.to }}.json"
+          if git fetch -q --depth=1 origin nse-backfill 2>/dev/null; then git show "origin/nse-backfill:$f" > prev.json 2>/dev/null || echo '{}' > prev.json; else echo '{}' > prev.json; fi
       - name: Read NSE
         continue-on-error: true
         timeout-minutes: 40
-        run: node nse-relay/backfill.mjs --from "${{ inputs.from }}" --to "${{ inputs.to }}" --out "backfill-${{ inputs.from }}-${{ inputs.to }}.json" ${{ inputs.symbols && format('--symbols {0}', inputs.symbols) || '' }} ${{ inputs.probe && '--probe' || '' }}
+        run: node nse-relay/backfill.mjs --from "${{ inputs.from }}" --to "${{ inputs.to }}" --prev prev.json --out "backfill-${{ inputs.from }}-${{ inputs.to }}.json" ${{ inputs.symbols && format('--symbols {0}', inputs.symbols) || '' }} ${{ inputs.probe && '--probe' || '' }}
       - name: Publish
         if: always()
         run: |
