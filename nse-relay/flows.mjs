@@ -143,9 +143,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const n = await nseFiiDii();
   for (const d of n.days) daily.set(d.date, d);
   const sector = new Map((prev.itSector || []).map(s => [s.end, s]));
-  // the latest fortnight is re-read until both of its halves are in (NSDL posts a few days after the period)
   const ends = fortnightEnds(new Date(), FORTNIGHTS);
-  const have = new Set([...sector.keys()].filter(k => k < ends[0].toISOString().slice(0, 10)));
+  // (the three latest fortnights are read again each run: NSDL posts late and occasionally revises)
+  const have = new Set([...sector.keys()].filter(k => k < ends[Math.min(2, ends.length - 1)].toISOString().slice(0, 10)));
   const s = await nsdl(ends, have);
   for (const x of s.out) sector.set(x.end, x);
   const snap = {
