@@ -99,6 +99,6 @@ outer: for (const sym of SYMBOLS) {
   // written after every symbol, so a run cut short still publishes what it read
   fs.writeFileSync(OUT, JSON.stringify({ at: new Date().toISOString(), from: FROM, to: TO, symbols: SYMBOLS.length, partial: true, rows, log }));
 }
-const want = SYMBOLS.length * windows.length, have = log.length;
-fs.writeFileSync(OUT, JSON.stringify({ at: new Date().toISOString(), from: FROM, to: TO, symbols: SYMBOLS.length, complete: have === want, windows: { want, have }, rows, log }));
-console.log(JSON.stringify({ rows: rows.length, windows: `${have}/${want}`, complete: have === want }));
+const want = SYMBOLS.length * windows.length, have = log.length, read = have - done.size;
+fs.writeFileSync(OUT, JSON.stringify({ at: new Date().toISOString(), from: FROM, to: TO, symbols: SYMBOLS.length, complete: have === want, windows: { want, have, read }, rows, log }));
+console.log(JSON.stringify({ rows: rows.length, windows: `${have}/${want}`, readNow: read, complete: have === want }));

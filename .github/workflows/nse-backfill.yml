@@ -2,6 +2,10 @@ name: nse-backfill
 # One-off: NSE's per-symbol announcements list for a date range, published as backfill-<from>-<to>.json on the
 # `nse-backfill` branch, for the tracker's database build (filings its live state lost).
 on:
+  # every 3 h until the range is complete (NSE stops answering GitHub's runners for spells); the run that completes it
+  # turns this workflow off
+  schedule:
+    - cron: '23 */3 * * *'
   workflow_dispatch:
     inputs:
       from: { description: 'From (YYYY-MM-DD)', required: true }
@@ -10,6 +14,10 @@ on:
       probe: { description: 'Diagnostics only (true / blank)', required: false, default: '' }
 permissions:
   contents: write
+  actions: write
+env:
+  FROM: ${{ inputs.from || '2026-09-20' }}
+  TO: ${{ inputs.to || '2026-12-15' }}
 concurrency:
   group: nse-backfill
   cancel-in-progress: false
@@ -23,17 +31,19 @@ jobs:
           sparse-checkout: nse-relay
       - name: Previous file
         run: |
-          f="backfill-${{ inputs.from }}-${{ inputs.to }}.json"
+          f="backfill-${{ env.FROM }}-${{ env.TO }}.json"
           if git fetch -q --depth=1 origin nse-backfill 2>/dev/null; then git show "origin/nse-backfill:$f" > prev.json 2>/dev/null || echo '{}' > prev.json; else echo '{}' > prev.json; fi
       - name: Read NSE
         continue-on-error: true
         timeout-minutes: 40
-        run: node nse-relay/backfill.mjs --from "${{ inputs.from }}" --to "${{ inputs.to }}" --prev prev.json --out "backfill-${{ inputs.from }}-${{ inputs.to }}.json" ${{ inputs.symbols && format('--symbols {0}', inputs.symbols) || '' }} ${{ inputs.probe && '--probe' || '' }}
+        run: node nse-relay/backfill.mjs --from "${{ env.FROM }}" --to "${{ env.TO }}" --prev prev.json --out "backfill-${{ env.FROM }}-${{ env.TO }}.json" ${{ inputs.symbols && format('--symbols {0}', inputs.symbols) || '' }} ${{ inputs.probe && '--probe' || '' }}
       - name: Publish
         if: always()
         run: |
-          f="backfill-${{ inputs.from }}-${{ inputs.to }}.json"
-          [ -f "$f" ] || { echo "nothing read"; exit 1; }
+          f="backfill-${{ env.FROM }}-${{ env.TO }}.json"
+          [ -f "$f" ] || { echo "nothing read"; exit 0; }
+          # nothing new this run (NSE not answering): leave the published copy as it is
+          node -e "const d=JSON.parse(require('fs').readFileSync('$f','utf8')); process.exit((d.windows?.read||0) > 0 ? 0 : 1)" || { echo "no new windows"; exit 0; }
           mkdir -p "$RUNNER_TEMP/pub" && cd "$RUNNER_TEMP/pub"
           git init -q -b nse-backfill
           git config user.name "nse-relay"
@@ -41,6 +51,16 @@ jobs:
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           git fetch -q --depth=1 origin nse-backfill && git checkout -q -B nse-backfill FETCH_HEAD || true
           cp "$GITHUB_WORKSPACE/$f" .
-          git add "$f"
-          git commit -qm "NSE backfill ${{ inputs.from }} to ${{ inputs.to }}"
+          cp "$f" backfill.json
+          git add "$f" backfill.json
+          git commit -qm "NSE backfill ${{ env.FROM }} to ${{ env.TO }}"
           git push -q origin nse-backfill
+      - name: Off when complete
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f="backfill-${{ env.FROM }}-${{ env.TO }}.json"
+          if [ -f "$f" ] && node -e "process.exit(JSON.parse(require('fs').readFileSync('$f','utf8')).complete ? 0 : 1)"; then
+            gh workflow disable nse-backfill.yml -R "${{ github.repository }}" && echo "complete: workflow turned off"
+          fi
