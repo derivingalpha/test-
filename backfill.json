@@ -1,0 +1,1 @@
+{"at": "2026-12-16T18:40:00Z", "from": "2026-09-20", "to": "2026-12-15", "complete": true, "windows": {"want": 40, "have": 40, "read": 0}, "note": "Read on 17 Dec 2026 from the Claude workspace (all 40 companies, 1,084 filings) and built into the tracker database (IT-Tracker fb8434d80, data/raw/nse-backfill-2026-09-20-2026-12-15.json). Nothing left to merge.", "rows": []}
