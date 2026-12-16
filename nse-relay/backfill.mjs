@@ -19,8 +19,8 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(FROM) || !/^\d{4}-\d{2}-\d{2}$/.test(TO)) { cons
 const DIR = path.dirname(new URL(import.meta.url).pathname);
 const SYMBOLS = (arg('symbols') ? arg('symbols').split(',') : fs.readFileSync(path.join(DIR, 'symbols.txt'), 'utf8').split(/\s+/)).map(s => s.trim()).filter(Boolean);
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
-const HOME = 'https://www.nseindia.com/companies-listing/corporate-filings-announcements';
-const API = 'https://www.nseindia.com/api/corporate-announcements';
+const HOME = 'https://www.nseindia.in/companies-listing/corporate-filings-announcements';
+const API = 'https://www.nseindia.in/api/corporate-announcements';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // the whole exchange (headers and body) inside one timeout: a body that stalls must not hang the run
 async function get(url, headers = {}, ms = 20000) {

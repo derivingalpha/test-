@@ -4,7 +4,7 @@
  * `nse-flows` branch as flows.json, history accumulated run after run.
  *
  *  1. NSE: FII/FPI and DII buy / sell / net in the cash market, provisional, per trading day (NSE's own
- *     "FII & DII trading activity" list, https://www.nseindia.com/reports/fii-dii).
+ *     "FII & DII trading activity" list, https://www.nseindia.in/reports/fii-dii).
  *  2. NSDL: fortnightly sector-wise FPI investment — the Information Technology sector's net equity investment per
  *     fortnight and its assets under custody, plus the all-sector total (the reports on fpi.nsdl.co.in; INR crore and
  *     USD million as NSDL prints them).
@@ -33,9 +33,9 @@ async function get(url, headers = {}, ms = 30000) {
 }
 
 // ---------------- NSE FII / DII ----------------
-const NSE_HOME = 'https://www.nseindia.com/reports/fii-dii';
-const NSE_WARM = 'https://www.nseindia.com/companies-listing/corporate-filings-financial-results'; // the page the results relay warms up on
-const NSE_API = 'https://www.nseindia.com/api/fiidiiTradeReact';
+const NSE_HOME = 'https://www.nseindia.in/reports/fii-dii';
+const NSE_WARM = 'https://www.nseindia.in/companies-listing/corporate-filings-financial-results'; // the page the results relay warms up on
+const NSE_API = 'https://www.nseindia.in/api/fiidiiTradeReact';
 const num = v => { const n = Number(String(v ?? '').replace(/,/g, '')); return Number.isFinite(n) ? n : null; };
 const nseDay = s => { const m = String(s || '').match(/(\d{1,2})-([A-Za-z]{3})-(\d{4})/); const i = m ? MON.indexOf(m[2].toLowerCase()) : -1; return m && i >= 0 ? `${m[3]}-${String(i + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}` : null; };
 
@@ -58,7 +58,7 @@ async function nseFiiDii() {
     const t0 = Date.now();
     try {
       if (attempt) await sleep(30_000);
-      const warm = [NSE_WARM, 'https://www.nseindia.com/', NSE_HOME][attempt];
+      const warm = [NSE_WARM, 'https://www.nseindia.in/', NSE_HOME][attempt];
       const home = await get(warm, { Accept: 'text/html,application/xhtml+xml' }, 45000);
       const raw = typeof home.headers.getSetCookie === 'function' ? home.headers.getSetCookie() : [];
       const cookie = raw.map(c => c.split(';')[0].trim()).filter(Boolean).join('; ');

@@ -33,9 +33,9 @@ const extra = arg('symbols', process.env.RESULTS_SYMBOLS || '').split(/[\s,]+/).
 const SINCE = '2020-10-01';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
-const HOME = 'https://www.nseindia.com/companies-listing/corporate-filings-financial-results';
-const RESULTS = 'https://www.nseindia.com/api/corporates-financial-results';
-const INTEGRATED = 'https://www.nseindia.com/api/integrated-filing-results';
+const HOME = 'https://www.nseindia.in/companies-listing/corporate-filings-financial-results';
+const RESULTS = 'https://www.nseindia.in/api/corporates-financial-results';
+const INTEGRATED = 'https://www.nseindia.in/api/integrated-filing-results';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const t0 = Date.now();
 const timeLeft = () => MINUTES * 60_000 - (Date.now() - t0);
@@ -176,7 +176,7 @@ async function main() {
       if (prev.xbrl?.[url]) { xbrl[url] = prev.xbrl[url]; continue; }
       if (timeLeft() < 60_000) break;
       try {
-        const res = await get(url, { Referer: 'https://www.nseindia.com/', Accept: 'application/xml,text/xml,*/*' }, 20_000);
+        const res = await get(url, { Referer: 'https://www.nseindia.in/', Accept: 'application/xml,text/xml,*/*' }, 20_000);
         if (res.status === 403 || res.status === 429) { run.stopped = `NSE stopped answering (archives ${res.status})`; break; }
         if (!res.ok) { failed++; await res.arrayBuffer().catch(() => undefined); continue; }
         xbrl[url] = strip(await res.text());

@@ -35,10 +35,10 @@ const FEEDS = [
   'https://nsearchives.nseindia.com/content/RSS/Financial_Results.xml',
   'https://nsearchives.nseindia.com/content/RSS/Board_Meetings.xml',
 ];
-const HOME = 'https://www.nseindia.com/companies-listing/corporate-filings-announcements';
+const HOME = 'https://www.nseindia.in/companies-listing/corporate-filings-announcements';
 const BSE_API = 'https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w';
 const BSE_FIELDS = ['SCRIP_CD', 'SLONGNAME', 'DT_TM', 'NEWS_DT', 'ATTACHMENTNAME', 'SUBCATNAME', 'CATEGORYNAME', 'HEADLINE', 'NEWSSUB', 'NEWSID'];
-const API = 'https://www.nseindia.com/api/corporate-announcements';
+const API = 'https://www.nseindia.in/api/corporate-announcements';
 
 const decode = s => s
   .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
@@ -76,7 +76,7 @@ async function pollFeeds() {
     const name = url.split('/').pop().replace('.xml', '');
     const v = state.validators[url] || {};
     try {
-      const res = await get(url, { Referer: 'https://www.nseindia.com/', ...(v.etag ? { 'If-None-Match': v.etag } : {}), ...(v.lm ? { 'If-Modified-Since': v.lm } : {}) });
+      const res = await get(url, { Referer: 'https://www.nseindia.in/', ...(v.etag ? { 'If-None-Match': v.etag } : {}), ...(v.lm ? { 'If-Modified-Since': v.lm } : {}) });
       if (res.status === 304) { feeds.push({ name, url, ok: true, status: 304, items: v.n ?? 0 }); continue; }
       if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
       const items = rssItems(await res.text());
