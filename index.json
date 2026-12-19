@@ -1,0 +1,530 @@
+{
+ "schema": 1,
+ "symbols": {
+  "3IINFOLTD": {
+   "at": "2026-12-19T21:59:00.945Z",
+   "filings": 45,
+   "links": 45,
+   "latest": "2026-09-30"
+  },
+  "AFFLE": {
+   "at": "2026-12-19T21:59:09.476Z",
+   "filings": 47,
+   "links": 47,
+   "latest": "2026-09-30"
+  },
+  "MPHASIS": {
+   "at": "2026-12-19T21:31:37.912Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "SONATSOFTW": {
+   "at": "2026-12-19T21:31:46.388Z",
+   "filings": 49,
+   "links": 49,
+   "latest": "2026-09-30"
+  },
+  "NETWEB": {
+   "at": "2026-12-19T21:31:54.963Z",
+   "filings": 17,
+   "links": 17,
+   "latest": "2026-09-30"
+  },
+  "RAILTEL": {
+   "at": "2026-12-19T21:32:03.727Z",
+   "filings": 36,
+   "links": 36,
+   "latest": "2026-09-30"
+  },
+  "ROUTE": {
+   "at": "2026-12-19T21:33:46.118Z",
+   "filings": 46,
+   "links": 46,
+   "latest": "2026-09-30"
+  },
+  "NAZARA": {
+   "at": "2026-12-19T21:59:18.058Z",
+   "filings": 51,
+   "links": 51,
+   "latest": "2026-09-30"
+  },
+  "COFORGE": {
+   "at": "2026-12-19T21:59:26.661Z",
+   "filings": 50,
+   "links": 50,
+   "latest": "2026-09-30"
+  },
+  "AMBER": {
+   "at": "2026-12-19T21:59:35.238Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "ANANTRAJ": {
+   "at": "2026-12-19T21:59:43.942Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "AURIONPRO": {
+   "at": "2026-12-19T21:31:11.754Z",
+   "filings": 52,
+   "links": 52,
+   "latest": "2026-09-30"
+  },
+  "AXISCADES": {
+   "at": "2026-12-19T21:31:20.608Z",
+   "filings": 46,
+   "links": 46,
+   "latest": "2026-09-30"
+  },
+  "BBOX": {
+   "at": "2026-12-19T21:31:29.490Z",
+   "filings": 49,
+   "links": 49,
+   "latest": "2026-09-30"
+  },
+  "BHARTIARTL": {
+   "at": "2026-12-19T21:34:00.489Z",
+   "filings": 51,
+   "links": 51,
+   "latest": "2026-09-30"
+  },
+  "BHARTIHEXA": {
+   "at": "2026-12-19T21:34:09.104Z",
+   "filings": 11,
+   "links": 11,
+   "latest": "2026-09-30"
+  },
+  "BSOFT": {
+   "at": "2026-12-19T21:34:17.762Z",
+   "filings": 49,
+   "links": 49,
+   "latest": "2026-09-30"
+  },
+  "CAMS": {
+   "at": "2026-12-19T21:34:26.350Z",
+   "filings": 45,
+   "links": 45,
+   "latest": "2026-09-30"
+  },
+  "CARTRADE": {
+   "at": "2026-12-19T21:34:35.191Z",
+   "filings": 41,
+   "links": 41,
+   "latest": "2026-09-30"
+  },
+  "CYIENT": {
+   "at": "2026-12-19T21:34:43.831Z",
+   "filings": 50,
+   "links": 50,
+   "latest": "2026-09-30"
+  },
+  "CYIENTDLM": {
+   "at": "2026-12-19T21:34:52.615Z",
+   "filings": 25,
+   "links": 25,
+   "latest": "2026-09-30"
+  },
+  "DATAMATICS": {
+   "at": "2026-12-19T21:36:33.669Z",
+   "filings": 46,
+   "links": 46,
+   "latest": "2026-09-30"
+  },
+  "DIXON": {
+   "at": "2026-12-19T21:36:49.001Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "ECLERX": {
+   "at": "2026-12-19T21:36:57.554Z",
+   "filings": 49,
+   "links": 49,
+   "latest": "2026-09-30"
+  },
+  "ETERNAL": {
+   "at": "2026-12-19T21:37:06.162Z",
+   "filings": 44,
+   "links": 44,
+   "latest": "2026-09-30"
+  },
+  "EXPLEOSOL": {
+   "at": "2026-12-19T21:37:14.773Z",
+   "filings": 50,
+   "links": 50,
+   "latest": "2026-09-30"
+  },
+  "FRACTAL": {
+   "at": "2026-12-19T21:37:23.343Z",
+   "filings": 8,
+   "links": 8,
+   "latest": "2026-09-30"
+  },
+  "FSL": {
+   "at": "2026-12-19T21:37:31.884Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "HAPPSTMNDS": {
+   "at": "2026-12-19T21:39:13.120Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "HCLTECH": {
+   "at": "2026-12-19T21:39:21.863Z",
+   "filings": 49,
+   "links": 49,
+   "latest": "2026-09-30"
+  },
+  "HEXT": {
+   "at": "2026-12-19T21:39:35.199Z",
+   "filings": 17,
+   "links": 17,
+   "latest": "2026-09-30"
+  },
+  "HFCL": {
+   "at": "2026-12-19T21:39:43.905Z",
+   "filings": 46,
+   "links": 46,
+   "latest": "2026-09-30"
+  },
+  "HGS": {
+   "at": "2026-12-19T21:39:52.973Z",
+   "filings": 53,
+   "links": 54,
+   "latest": "2026-09-30"
+  },
+  "IDEA": {
+   "at": "2026-12-19T21:40:01.584Z",
+   "filings": 45,
+   "links": 45,
+   "latest": "2026-09-30"
+  },
+  "IKS": {
+   "at": "2026-12-19T21:40:10.149Z",
+   "filings": 16,
+   "links": 16,
+   "latest": "2026-09-30"
+  },
+  "INDIAMART": {
+   "at": "2026-12-19T21:40:18.782Z",
+   "filings": 49,
+   "links": 49,
+   "latest": "2026-09-30"
+  },
+  "INDUSTOWER": {
+   "at": "2026-12-19T21:40:27.321Z",
+   "filings": 47,
+   "links": 47,
+   "latest": "2026-09-30"
+  },
+  "INFOBEAN": {
+   "at": "2026-12-19T21:42:08.532Z",
+   "filings": 56,
+   "links": 56,
+   "latest": "2026-09-30"
+  },
+  "INFY": {
+   "at": "2026-12-19T21:42:21.880Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "INTELLECT": {
+   "at": "2026-12-19T21:42:30.556Z",
+   "filings": 50,
+   "links": 50,
+   "latest": "2026-09-30"
+  },
+  "IXIGO": {
+   "at": "2026-12-19T21:42:39.822Z",
+   "filings": 22,
+   "links": 22,
+   "latest": "2026-09-30"
+  },
+  "JUSTDIAL": {
+   "at": "2026-12-19T21:42:48.398Z",
+   "filings": 38,
+   "links": 38,
+   "latest": "2026-09-30"
+  },
+  "KAYNES": {
+   "at": "2026-12-19T21:42:57.004Z",
+   "filings": 36,
+   "links": 36,
+   "latest": "2026-09-30"
+  },
+  "KFINTECH": {
+   "at": "2026-12-19T21:43:05.611Z",
+   "filings": 34,
+   "links": 34,
+   "latest": "2026-09-30"
+  },
+  "KPITTECH": {
+   "at": "2026-12-19T21:43:14.237Z",
+   "filings": 47,
+   "links": 47,
+   "latest": "2026-09-30"
+  },
+  "LATENTVIEW": {
+   "at": "2026-12-19T21:44:55.207Z",
+   "filings": 39,
+   "links": 39,
+   "latest": "2026-09-30"
+  },
+  "LTIM": {
+   "at": "2026-12-19T21:45:08.266Z",
+   "filings": 0,
+   "links": 0,
+   "latest": ""
+  },
+  "LTM": {
+   "at": "2026-12-19T21:45:16.786Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "LTTS": {
+   "at": "2026-12-19T21:45:25.381Z",
+   "filings": 53,
+   "links": 53,
+   "latest": "2026-09-30"
+  },
+  "MAPMYINDIA": {
+   "at": "2026-12-19T21:45:33.895Z",
+   "filings": 42,
+   "links": 42,
+   "latest": "2026-09-30"
+  },
+  "MASTEK": {
+   "at": "2026-12-19T21:45:42.602Z",
+   "filings": 46,
+   "links": 46,
+   "latest": "2026-09-30"
+  },
+  "MOSCHIP": {
+   "at": "2026-12-19T21:45:51.118Z",
+   "filings": 16,
+   "links": 16,
+   "latest": "2026-09-30"
+  },
+  "NAUKRI": {
+   "at": "2026-12-19T21:45:59.688Z",
+   "filings": 50,
+   "links": 50,
+   "latest": "2026-09-30"
+  },
+  "NEWGEN": {
+   "at": "2026-12-19T21:47:40.844Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "NIITLTD": {
+   "at": "2026-12-19T21:47:54.220Z",
+   "filings": 47,
+   "links": 47,
+   "latest": "2026-09-30"
+  },
+  "NIITMTS": {
+   "at": "2026-12-19T21:48:02.730Z",
+   "filings": 27,
+   "links": 27,
+   "latest": "2026-09-30"
+  },
+  "NUCLEUS": {
+   "at": "2026-12-19T21:48:11.538Z",
+   "filings": 50,
+   "links": 50,
+   "latest": "2026-09-30"
+  },
+  "NYKAA": {
+   "at": "2026-12-19T21:48:20.172Z",
+   "filings": 40,
+   "links": 40,
+   "latest": "2026-09-30"
+  },
+  "OFSS": {
+   "at": "2026-12-19T21:48:28.810Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "ONWARDTEC": {
+   "at": "2026-12-19T21:48:37.376Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "PAYTM": {
+   "at": "2026-12-19T21:48:46.008Z",
+   "filings": 41,
+   "links": 41,
+   "latest": "2026-09-30"
+  },
+  "PERSISTENT": {
+   "at": "2026-12-19T21:50:27.227Z",
+   "filings": 46,
+   "links": 46,
+   "latest": "2026-09-30"
+  },
+  "POLICYBZR": {
+   "at": "2026-12-19T21:50:40.923Z",
+   "filings": 39,
+   "links": 39,
+   "latest": "2026-09-30"
+  },
+  "QUESS": {
+   "at": "2026-12-19T21:50:49.612Z",
+   "filings": 49,
+   "links": 49,
+   "latest": "2026-09-30"
+  },
+  "QUICKHEAL": {
+   "at": "2026-12-19T21:50:58.362Z",
+   "filings": 51,
+   "links": 51,
+   "latest": "2026-09-30"
+  },
+  "RAMCOSYS": {
+   "at": "2026-12-19T21:51:06.919Z",
+   "filings": 46,
+   "links": 46,
+   "latest": "2026-09-30"
+  },
+  "REDINGTON": {
+   "at": "2026-12-19T21:51:15.577Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "RSYSTEMS": {
+   "at": "2026-12-19T21:51:24.175Z",
+   "filings": 51,
+   "links": 51,
+   "latest": "2026-09-30"
+  },
+  "SAKSOFT": {
+   "at": "2026-12-19T21:51:33.117Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "SASKEN": {
+   "at": "2026-12-19T21:53:14.338Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "STLTECH": {
+   "at": "2026-12-19T21:53:27.755Z",
+   "filings": 54,
+   "links": 54,
+   "latest": "2026-09-30"
+  },
+  "SWIGGY": {
+   "at": "2026-12-19T21:53:36.321Z",
+   "filings": 21,
+   "links": 21,
+   "latest": "2026-09-30"
+  },
+  "SYRMA": {
+   "at": "2026-12-19T21:53:45.103Z",
+   "filings": 39,
+   "links": 39,
+   "latest": "2026-09-30"
+  },
+  "TANLA": {
+   "at": "2026-12-19T21:53:53.634Z",
+   "filings": 50,
+   "links": 50,
+   "latest": "2026-09-30"
+  },
+  "TATACOMM": {
+   "at": "2026-12-19T21:54:02.250Z",
+   "filings": 46,
+   "links": 46,
+   "latest": "2026-09-30"
+  },
+  "TATAELXSI": {
+   "at": "2026-12-19T21:54:10.989Z",
+   "filings": 23,
+   "links": 23,
+   "latest": "2026-09-30"
+  },
+  "TATATECH": {
+   "at": "2026-12-19T21:54:19.626Z",
+   "filings": 25,
+   "links": 25,
+   "latest": "2026-09-30"
+  },
+  "TCS": {
+   "at": "2026-12-19T21:56:00.768Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "TEAMLEASE": {
+   "at": "2026-12-19T21:56:14.121Z",
+   "filings": 49,
+   "links": 49,
+   "latest": "2026-09-30"
+  },
+  "TECHM": {
+   "at": "2026-12-19T21:56:22.689Z",
+   "filings": 46,
+   "links": 46,
+   "latest": "2026-09-30"
+  },
+  "TECHNOE": {
+   "at": "2026-12-19T21:56:31.257Z",
+   "filings": 50,
+   "links": 50,
+   "latest": "2026-09-30"
+  },
+  "TEJASNET": {
+   "at": "2026-12-19T21:56:40.052Z",
+   "filings": 50,
+   "links": 50,
+   "latest": "2026-09-30"
+  },
+  "WIPRO": {
+   "at": "2026-12-19T21:56:48.727Z",
+   "filings": 46,
+   "links": 46,
+   "latest": "2026-09-30"
+  },
+  "ZAGGLE": {
+   "at": "2026-12-19T21:56:57.518Z",
+   "filings": 31,
+   "links": 31,
+   "latest": "2026-09-30"
+  },
+  "ZENSARTECH": {
+   "at": "2026-12-19T21:57:06.034Z",
+   "filings": 48,
+   "links": 48,
+   "latest": "2026-09-30"
+  },
+  "ZOMATO": {
+   "at": "2026-12-19T21:58:47.183Z",
+   "filings": 0,
+   "links": 0,
+   "latest": ""
+  }
+ },
+ "updatedAt": "2026-12-19T22:00:13.429Z",
+ "lastRun": {
+  "at": "2026-12-19T22:00:13.408Z",
+  "symbols": 0,
+  "lists": 0,
+  "xbrl": 0,
+  "failed": 0,
+  "stopped": ""
+ }
+}
