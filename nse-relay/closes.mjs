@@ -3,8 +3,9 @@
  * Official index closes for the HSL IT tracker, as a cross-check of Yahoo Finance's daily bars — run on GitHub's
  * runners (FRED and NSE refuse the tracker's host). Output kept on the `official-closes` branch as closes.json,
  * merged run after run:
- *   - US indices: FRED (the index owners' daily closes: SP500, DJIA, NASDAQCOM, NASDAQ100, VIXCLS), else Cboe's and
- *     Nasdaq's own historical index data (Cboe for S&P 500, Dow via DJX x100, Nasdaq-100, VIX; Nasdaq for COMP);
+ *   - US indices: FRED (the index owners' daily closes: SP500, DJIA, NASDAQCOM, NASDAQ100, VIXCLS), else
+ *     Nasdaq's own data for COMP and NDX, Cboe's VIX history file, and Stooq (an independent vendor) as the second
+ *     opinion for the S&P 500 and the Dow;
  *   - NSE: Nifty 50, Nifty IT, Nifty Bank end-of-day closes (NSE's historical index data).
  * Keyed by the Yahoo symbol the tracker uses, dates as the exchange's own trading date (YYYY-MM-DD).
  *
@@ -31,14 +32,15 @@ async function get(url, headers = {}, ms = 30000) {
 // each index: its sources in order (the first that answers wins); FRED (the index owners' closes) refuses some cloud
 // runners, so Cboe's and Nasdaq's own index pages follow
 const US = [
-  ['^GSPC', 'S&P 500', [['fred', 'SP500'], ['cboe', 'SPX', 1], ['nasdaq', 'SPX']]],
-  ['^DJI', 'Dow Jones Industrial Average', [['fred', 'DJIA'], ['cboe', 'DJX', 100], ['nasdaq', 'INDU']]],
-  ['^IXIC', 'Nasdaq Composite', [['fred', 'NASDAQCOM'], ['nasdaq', 'COMP'], ['cboe', 'COMP', 1]]],
-  ['^NDX', 'Nasdaq-100', [['fred', 'NASDAQ100'], ['cboe', 'NDX', 1], ['nasdaq', 'NDX']]],
-  ['^VIX', 'CBOE VIX', [['fred', 'VIXCLS'], ['cboe', 'VIX', 1]]],
+  ['^GSPC', 'S&P 500', [['fred', 'SP500'], ['stooq', '^spx']]],
+  ['^DJI', 'Dow Jones Industrial Average', [['fred', 'DJIA'], ['stooq', '^dji']]],
+  ['^IXIC', 'Nasdaq Composite', [['fred', 'NASDAQCOM'], ['nasdaq', 'COMP'], ['stooq', '^ndq']]],
+  ['^NDX', 'Nasdaq-100', [['fred', 'NASDAQ100'], ['nasdaq', 'NDX'], ['stooq', '^ndx']]],
+  ['^VIX', 'CBOE VIX', [['fred', 'VIXCLS'], ['cboecsv', 'VIX']]],
 ];
 const NSE = [['^NSEI', 'NIFTY 50'], ['^CNXIT', 'NIFTY IT'], ['^NSEBANK', 'NIFTY BANK']];
 
+// (plain requests only: a source that refuses one is skipped, not worked around)
 async function fred(id, from) {
   const url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${from}`;
   const r = await get(url, {}, 12000);
@@ -52,19 +54,10 @@ async function fred(id, from) {
   if (!Object.keys(out).length) throw new Error('no values');
   return { closes: out, label: `FRED ${id}`, url: `https://fred.stlouisfed.org/series/${id}` };
 }
-async function cboe(sym, from, mult = 1) {
-  const url = `https://cdn.cboe.com/api/global/delayed_quotes/charts/historical/_${sym}.json`;
-  const r = await get(url, { Accept: 'application/json' }, 20000);
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const j = await r.json();
-  const out = {};
-  for (const x of j?.data || []) { const v = Number(x.close) * mult; if (/^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.date >= from && v > 0) out[x.date] = Math.round(v * 100) / 100; }
-  if (!Object.keys(out).length) throw new Error('no values');
-  return { closes: out, label: `Cboe ${sym}`, url: `https://www.cboe.com/us/indices/dashboard/${sym}/` };
-}
+// Nasdaq's own historical index data (its Composite and Nasdaq-100)
 async function nasdaq(sym, from) {
   const url = `https://api.nasdaq.com/api/quote/${sym}/historical?assetclass=index&fromdate=${from}&limit=9999&todate=${iso(new Date())}`;
-  const r = await get(url, { Accept: 'application/json, text/plain, */*', Origin: 'https://www.nasdaq.com', Referer: 'https://www.nasdaq.com/' }, 20000);
+  const r = await get(url, { Accept: 'application/json' }, 20000);
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const j = await r.json();
   const out = {};
@@ -75,7 +68,33 @@ async function nasdaq(sym, from) {
   if (!Object.keys(out).length) throw new Error('no values');
   return { closes: out, label: `Nasdaq ${sym}`, url: `https://www.nasdaq.com/market-activity/index/${sym.toLowerCase()}/historical` };
 }
-const READ = { fred, cboe, nasdaq };
+// Cboe's own VIX history file
+async function cboecsv(sym, from) {
+  const url = `https://cdn.cboe.com/api/global/us_indices/daily_prices/${sym}_History.csv`;
+  const r = await get(url, {}, 20000);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const out = {};
+  for (const line of (await r.text()).split(/\r?\n/).slice(1)) {
+    const p = line.split(','); const m = (p[0] || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); const v = Number(p[4]);
+    if (m && v > 0) { const d = `${m[3]}-${m[1]}-${m[2]}`; if (d >= from) out[d] = v; }
+  }
+  if (!Object.keys(out).length) throw new Error('no values');
+  return { closes: out, label: `Cboe ${sym} history`, url: 'https://www.cboe.com/tradable_products/vix/vix_historical_data/' };
+}
+// Stooq: an independent data vendor's daily closes (a second opinion where the index owner's file is out of reach)
+async function stooq(sym, from) {
+  const url = `https://stooq.com/q/d/l/?s=${encodeURIComponent(sym)}&d1=${from.replace(/-/g, '')}&d2=${iso(new Date()).replace(/-/g, '')}&i=d`;
+  const r = await get(url, {}, 20000);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const out = {};
+  for (const line of (await r.text()).split(/\r?\n/).slice(1)) {
+    const p = line.split(','); const v = Number(p[4]);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(p[0]) && v > 0) out[p[0]] = v;
+  }
+  if (!Object.keys(out).length) throw new Error('no values');
+  return { closes: out, label: `Stooq ${sym}`, url: `https://stooq.com/q/d/?s=${encodeURIComponent(sym)}` };
+}
+const READ = { fred, nasdaq, cboecsv, stooq };
 
 const MON = { JAN: '01', FEB: '02', MAR: '03', APR: '04', MAY: '05', JUN: '06', JUL: '07', AUG: '08', SEP: '09', OCT: '10', NOV: '11', DEC: '12' };
 let nseCookie = '';
