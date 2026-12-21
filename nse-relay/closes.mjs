@@ -3,9 +3,8 @@
  * Official index closes for the HSL IT tracker, as a cross-check of Yahoo Finance's daily bars — run on GitHub's
  * runners (FRED and NSE refuse the tracker's host). Output kept on the `official-closes` branch as closes.json,
  * merged run after run:
- *   - FRED (Federal Reserve Bank of St. Louis), the index owners' own daily closes: S&P 500 (SP500, S&P Dow Jones
- *     Indices), Dow Jones Industrial Average (DJIA), Nasdaq Composite (NASDAQCOM) and Nasdaq-100 (NASDAQ100, Nasdaq),
- *     CBOE VIX (VIXCLS);
+ *   - US indices: FRED (the index owners' daily closes: SP500, DJIA, NASDAQCOM, NASDAQ100, VIXCLS), else Cboe's and
+ *     Nasdaq's own historical index data (Cboe for S&P 500, Dow via DJX x100, Nasdaq-100, VIX; Nasdaq for COMP);
  *   - NSE: Nifty 50, Nifty IT, Nifty Bank end-of-day closes (NSE's historical index data).
  * Keyed by the Yahoo symbol the tracker uses, dates as the exchange's own trading date (YYYY-MM-DD).
  *
@@ -29,32 +28,54 @@ async function get(url, headers = {}, ms = 30000) {
   finally { clearTimeout(t); }
 }
 
-const FRED = [
-  ['^GSPC', 'SP500', 'S&P 500 (S&P Dow Jones Indices, via FRED)'],
-  ['^DJI', 'DJIA', 'Dow Jones Industrial Average (S&P Dow Jones Indices, via FRED)'],
-  ['^IXIC', 'NASDAQCOM', 'Nasdaq Composite (Nasdaq, via FRED)'],
-  ['^NDX', 'NASDAQ100', 'Nasdaq-100 (Nasdaq, via FRED)'],
-  ['^VIX', 'VIXCLS', 'CBOE VIX (Cboe, via FRED)'],
+// each index: its sources in order (the first that answers wins); FRED (the index owners' closes) refuses some cloud
+// runners, so Cboe's and Nasdaq's own index pages follow
+const US = [
+  ['^GSPC', 'S&P 500', [['fred', 'SP500'], ['cboe', 'SPX', 1], ['nasdaq', 'SPX']]],
+  ['^DJI', 'Dow Jones Industrial Average', [['fred', 'DJIA'], ['cboe', 'DJX', 100], ['nasdaq', 'INDU']]],
+  ['^IXIC', 'Nasdaq Composite', [['fred', 'NASDAQCOM'], ['nasdaq', 'COMP'], ['cboe', 'COMP', 1]]],
+  ['^NDX', 'Nasdaq-100', [['fred', 'NASDAQ100'], ['cboe', 'NDX', 1], ['nasdaq', 'NDX']]],
+  ['^VIX', 'CBOE VIX', [['fred', 'VIXCLS'], ['cboe', 'VIX', 1]]],
 ];
 const NSE = [['^NSEI', 'NIFTY 50'], ['^CNXIT', 'NIFTY IT'], ['^NSEBANK', 'NIFTY BANK']];
 
 async function fred(id, from) {
   const url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${from}`;
-  for (let a = 0; a < 3; a++) {
-    try {
-      const r = await get(url);
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const out = {};
-      for (const line of (await r.text()).split(/\r?\n/).slice(1)) {
-        const [d, v] = line.split(',');
-        const x = Number(v);
-        if (/^\d{4}-\d{2}-\d{2}$/.test(d) && v && v !== '.' && Number.isFinite(x) && x > 0) out[d] = x;
-      }
-      if (!Object.keys(out).length) throw new Error('no values');
-      return { url, closes: out };
-    } catch (e) { if (a === 2) throw e; await sleep(3000 * (a + 1)); }
+  const r = await get(url, {}, 12000);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const out = {};
+  for (const line of (await r.text()).split(/\r?\n/).slice(1)) {
+    const [d, v] = line.split(',');
+    const x = Number(v);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && v && v !== '.' && Number.isFinite(x) && x > 0) out[d] = x;
   }
+  if (!Object.keys(out).length) throw new Error('no values');
+  return { closes: out, label: `FRED ${id}`, url: `https://fred.stlouisfed.org/series/${id}` };
 }
+async function cboe(sym, from, mult = 1) {
+  const url = `https://cdn.cboe.com/api/global/delayed_quotes/charts/historical/_${sym}.json`;
+  const r = await get(url, { Accept: 'application/json' }, 20000);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const j = await r.json();
+  const out = {};
+  for (const x of j?.data || []) { const v = Number(x.close) * mult; if (/^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.date >= from && v > 0) out[x.date] = Math.round(v * 100) / 100; }
+  if (!Object.keys(out).length) throw new Error('no values');
+  return { closes: out, label: `Cboe ${sym}`, url: `https://www.cboe.com/us/indices/dashboard/${sym}/` };
+}
+async function nasdaq(sym, from) {
+  const url = `https://api.nasdaq.com/api/quote/${sym}/historical?assetclass=index&fromdate=${from}&limit=9999&todate=${iso(new Date())}`;
+  const r = await get(url, { Accept: 'application/json, text/plain, */*', Origin: 'https://www.nasdaq.com', Referer: 'https://www.nasdaq.com/' }, 20000);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const j = await r.json();
+  const out = {};
+  for (const x of j?.data?.tradesTable?.rows || []) {
+    const m = String(x.date || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); const v = Number(String(x.close || '').replace(/[$,]/g, ''));
+    if (m && v > 0) out[`${m[3]}-${m[1]}-${m[2]}`] = v;
+  }
+  if (!Object.keys(out).length) throw new Error('no values');
+  return { closes: out, label: `Nasdaq ${sym}`, url: `https://www.nasdaq.com/market-activity/index/${sym.toLowerCase()}/historical` };
+}
+const READ = { fred, cboe, nasdaq };
 
 const MON = { JAN: '01', FEB: '02', MAR: '03', APR: '04', MAY: '05', JUN: '06', JUL: '07', AUG: '08', SEP: '09', OCT: '10', NOV: '11', DEC: '12' };
 let nseCookie = '';
@@ -94,20 +115,26 @@ const series = prev.series || {};
 const errors = [];
 const to = new Date(), from = new Date(Date.now() - DAYS * 864e5);
 // after the first full read, a short window is enough (history is merged)
-const recent = Object.keys(series).length ? new Date(Date.now() - 45 * 864e5) : from;
-for (const [y, id, label] of process.env.SKIP_FRED ? [] : FRED) {
-  try {
-    const r = await fred(id, iso(recent));
-    series[y] = { source: label, url: `https://fred.stlouisfed.org/series/${id}`, closes: { ...(series[y]?.closes || {}), ...r.closes } };
-    console.log(`${y} ${id}: ${Object.keys(r.closes).length} closes, last ${Object.keys(r.closes).sort().pop()}`);
-  } catch (e) { errors.push(`FRED ${id}: ${e.message}`); }
-  await sleep(500);
+const since = y => (Object.keys(series[y]?.closes || {}).length > 200 ? new Date(Date.now() - 45 * 864e5) : from);
+for (const [y, name, chain] of process.env.SKIP_US ? [] : US) {
+  const tried = [];
+  for (const [kind, id, mult] of chain) {
+    try {
+      const r = await READ[kind](id, iso(since(y)), mult);
+      series[y] = { source: `${name} (${r.label})`, url: r.url, closes: { ...(series[y]?.closes || {}), ...r.closes } };
+      console.log(`${y} ${r.label}: ${Object.keys(r.closes).length} closes, last ${Object.keys(r.closes).sort().pop()}`);
+      tried.length = 0;
+      break;
+    } catch (e) { tried.push(`${kind} ${id}: ${e.name === 'AbortError' ? 'timed out' : e.message}`); }
+    await sleep(400);
+  }
+  if (tried.length) errors.push(`${name}: ${tried.join('; ')}`);
 }
 try {
   await nseWarm();
   for (const [y, name] of NSE) {
     try {
-      const c = await nse(name, recent, to);
+      const c = await nse(name, since(y), to);
       series[y] = { source: `${name} (NSE end-of-day)`, url: 'https://www.nseindia.com/reports-indices-historical-index-data', closes: { ...(series[y]?.closes || {}), ...c } };
       console.log(`${y} ${name}: ${Object.keys(c).length} closes, last ${Object.keys(c).sort().pop()}`);
     } catch (e) { errors.push(`NSE ${e.message}`); }
