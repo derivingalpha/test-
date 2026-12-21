@@ -1,0 +1,36 @@
+name: official-closes
+# Official index closes for the HSL IT tracker (FRED: S&P 500, Dow, Nasdaq Composite, Nasdaq-100, VIX; NSE: Nifty 50,
+# Nifty IT, Nifty Bank), a cross-check of Yahoo Finance's daily bars. Accumulated in closes.json on the
+# `official-closes` branch; the tracker reads it and uses the official close wherever the two differ.
+on:
+  schedule:
+    - cron: '40 0 * * 1-6'    # 06:10 IST, before the morning brief data (06:35 IST)
+    - cron: '20 13 * * 1-5'   # 18:50 IST, after NSE's end-of-day figures
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: official-closes
+  cancel-in-progress: false
+jobs:
+  closes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: nse-relay
+      - name: Previous closes
+        run: |
+          if git fetch -q --depth=1 origin official-closes 2>/dev/null; then git show origin/official-closes:closes.json > prev.json; else echo '{}' > prev.json; fi
+      - name: Read FRED and NSE
+        run: node nse-relay/closes.mjs --prev prev.json --out closes.json
+      - name: Publish
+        run: |
+          mkdir -p "$RUNNER_TEMP/pub" && cp closes.json "$RUNNER_TEMP/pub/" && cd "$RUNNER_TEMP/pub"
+          git init -q -b official-closes
+          git config user.name "nse-relay"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add closes.json
+          git commit -qm "Closes $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" official-closes
