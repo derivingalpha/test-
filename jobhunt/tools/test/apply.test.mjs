@@ -170,3 +170,11 @@ test('reports account-based systems without opening them', async () => {
   const r = await run(['inspect', 'https://acme.wd5.myworkdayjobs.com/en-US/careers/job/123']);
   assert.deepEqual(r.blockers, ['account_required']);
 });
+
+test('a greyed-out Submit button means the form is not finished', async () => {
+  posted.length = 0;
+  const r = await run(['fill', `${base}/unfinished-form.html`, '--profile', profileFile, '--resume', resume, '--submit']);
+  assert.equal(r.submitted, false);
+  assert.ok(r.blockers.includes('unfinished'), JSON.stringify(r.blockers));
+  assert.equal(posted.length, 0);
+});

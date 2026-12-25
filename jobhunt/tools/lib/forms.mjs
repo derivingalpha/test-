@@ -461,6 +461,18 @@ export async function waitForUploads(page) {
   }
 }
 
+// A greyed-out Submit button after filling means the form still wants something the tool can't see.
+export async function submitIsOff(page) {
+  // A locator, not document.querySelector: some sites build the form inside web components.
+  const buttons = page.locator('button, input[type=submit]');
+  const off = () => buttons.evaluateAll((all) => {
+    const re = /^\s*(submit( (my |your )?(application|form|resume|cv))?|send( (my )?application)?|apply( now)?|complete application|finish( application)?)\s*$/i;
+    const b = all.filter((x) => x.offsetParent && re.test(x.innerText || x.value || ''));
+    return b.length > 0 && b.every((x) => x.disabled || x.getAttribute('aria-disabled') === 'true');
+  }).catch(() => false);
+  for (let i = 0; i < 4; i++) { if (!(await off())) return false; await page.waitForTimeout(400); }
+  return true;
+}
 export async function submitForm(page, { maxSteps = 5 } = {}) {
   for (let step = 0; step < maxSteps; step++) {
     const all = page.locator('button, input[type=submit], [role=button]');

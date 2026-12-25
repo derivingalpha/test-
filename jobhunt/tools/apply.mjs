@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { answerField, qKey } from './lib/answers.mjs';
-import { comboboxOptions, detectBlockersInPage, extractFieldsInPage, fillField, isAccountAts, openForm, resolveFormUrl, shot, submitForm, waitForUploads } from './lib/forms.mjs';
+import { comboboxOptions, detectBlockersInPage, extractFieldsInPage, fillField, isAccountAts, openForm, resolveFormUrl, shot, submitForm, submitIsOff, waitForUploads } from './lib/forms.mjs';
 
 export { bestMatch, resolveFormUrl } from './lib/forms.mjs';
 
@@ -105,6 +105,7 @@ export async function workPosting(browser, url, ctx, { submit = false, inspect =
     r.fields = fields;
     if (inspect) { await shot(page, shots, 'form.png'); r.ok = !r.blockers.some((b) => b !== 'captcha'); return r; }
     await shot(page, shots, 'filled.png');
+    if (!r.missing.length && !r.blockers.length && r.filled.length && await submitIsOff(page)) r.blockers.push('unfinished');
     if (submit) {
       const stop = [...r.blockers];
       if (r.missing.length) stop.push('missing_required_answers');

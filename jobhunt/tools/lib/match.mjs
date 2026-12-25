@@ -15,7 +15,12 @@ export function companyKey(name) {
     .replace(/\b(inc|llc|ltd|limited|pvt|private|corp|corporation|co|company|gmbh|plc|llp|pte|sarl|services|group|technologies|technology|solutions)\b/g, ' ')
     .replace(/[^a-z0-9]+/g, '').slice(0, 40) || lc(name).replace(/[^a-z0-9]+/g, '');
 }
-export const titleKey = (t) => lc(t).replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\b(remote|india|worldwide|global|wfh|work from home|full[- ]?time|part[- ]?time|contract|freelance)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+// The words that make a title a different job. Employers post one opening under several near-identical
+// titles, so filler and word order are ignored, but a language in brackets is kept.
+export const titleKey = (t) => [...new Set(lc(t)
+  .replace(/\(.*?\)|\[.*?\]/g, (x) => ` ${(x.match(/korean|hindi|english/g) || []).join(' ')} `)
+  .replace(/\b(remote|india|worldwide|global|wfh|work from home|full[- ]?time|part[- ]?time|contract|freelance|languages?|speak(ers?|ing)|in|for|the|and)\b/g, ' ')
+  .replace(/[^a-z0-9]+/g, ' ').trim().split(' '))].sort().join(' ');
 export const roleKey = (company, title) => `${companyKey(company)}|${titleKey(title)}`;
 
 export function normUrl(u) {

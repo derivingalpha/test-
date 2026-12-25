@@ -55,6 +55,7 @@ export function jobDoc(r, prev) {
     : status === 'unconfirmed' ? 'The form was sent, but the site never showed a confirmation. Check your email before applying again.'
       : (r.blockers || []).includes('email_link') ? `Almost done: ${r.company} emailed you a link. Click it to finish the application (check spam too).`
       : (r.blockers || []).includes('email_code') ? 'The site emails you a code after Submit, so this one has to be sent by you.'
+        : (r.blockers || []).includes('unfinished') ? 'Mostly filled in, but this form has a few boxes the assistant can’t fill. Finish those and press Submit.'
         : needs.includes('captcha') ? 'The site asks for an “I’m not a robot” check, so this one has to be sent by you.'
           : `Waiting for: ${asks.join('; ') || 'a detail only you know'}`;
   const keep = prev ? (({ _v, id, ...x }) => x)(prev) : {};

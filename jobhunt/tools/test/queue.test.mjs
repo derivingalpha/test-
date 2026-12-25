@@ -76,3 +76,10 @@ test('two adverts that lead to one form count as one job', () => {
   assert.equal(formKey(a), formKey(b));
   assert.equal(formKey({ id: 'c', url: 'https://z.test' }), '');
 });
+
+test('a second posting of a job already sent is not sent', () => {
+  const sent = { ...m('a', { company: 'Acme International' }), title: 'Personalized Ads Assessor Hindi Language (India)', status: 'applied' };
+  const again = m('b', { company: 'Acme International' }); again.title = 'Personalized Ads Assessor (Hindi Speakers)';
+  const other = m('c', { company: 'Acme International' }); other.title = 'Personalized Ads Assessor (Korean Speakers)';
+  assert.deepEqual(ids(pickQueue({ matches: [again, other], state: { jobs: [sent] } })), ['c']);
+});
