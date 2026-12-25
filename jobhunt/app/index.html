@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Samruddhi's Job Hunt</title>
+<meta name="claude:search" content="A phone-first job-hunt tracker. It shows how many applications went out each day, a one-by-one queue of remote roles to apply to, a searchable list of every application with its status, and a page of standard answers for forms. Bright pink header, white cards. Also called an application tracker, job board or job CRM.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
+<style>
+/* Rani pink and jindallae (azalea) are the same colour in her two worlds, so it leads. Teal marks things done. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1c0f16);--card:light-dark(#fff,#2a1721);--sunk:light-dark(#fbeef3,#351d2a);--ink:light-dark(#25101a,#fbeaf1);--mut:light-dark(#74535f,#c9a5b4);--line:light-dark(#efd5df,#4a2a3a);
+--pink:light-dark(#b8104f,#ff7eaa);--on:light-dark(#fff,#2a0a17);--band:light-dark(#b8104f,#7d0b38);--bandink:#fff;--bandmut:#ffd3e2;--bandlow:light-dark(#d2487b,#a02a59);
+--teal:light-dark(#08736d,#63d3ca);--tealbg:light-dark(#dcf3f0,#123b38);--warn:light-dark(#8a4b00,#ffc37a);--warnbg:light-dark(#ffeccf,#46300f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gothic A1","Apple SD Gothic Neo",-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(56px,17vw,92px);font-weight:800;line-height:.95;letter-spacing:-.03em}h2{font-size:21px;font-weight:800;line-height:1.2}h3{font-size:16.5px;font-weight:800;line-height:1.3}
+a{color:var(--pink)}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.in{max-width:760px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.band{background:var(--band);color:var(--bandink);padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:22px}
+.band.slim{padding-bottom:14px}.band .sub{color:var(--bandmut);font-size:15px}
+.band h2{font-size:28px}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:108px;margin-top:18px}
+.bars div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px;font-weight:600;line-height:1.3}
+.bars i{display:block;background:var(--bandlow);border-radius:3px 3px 0 0;min-height:3px}.bars .now i{background:#fff}
+.days{display:flex;justify-content:space-between;border-top:1px solid var(--bandlow);padding-top:4px;font-size:13px;color:var(--bandmut)}
+main{padding-block:20px calc(96px + env(safe-area-inset-bottom,0px))}
+main section{margin-bottom:28px}.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.mut{color:var(--mut);font-size:14.5px}.sm{font-size:14px}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.strip button{background:var(--card);border:0;border-left:1px solid var(--line);padding:12px 8px;text-align:center;cursor:pointer}.strip button:first-child{border-left:0}
+.strip b{display:block;font-size:26px;font-weight:800;line-height:1.1}.strip span{font-size:13.5px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.fill{background:var(--sunk);border-color:transparent}
+.row{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;text-align:left;cursor:pointer}
+.row>div{flex:1}.row b{display:block;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.fit{flex:none;width:42px;height:42px;border-radius:12px;background:var(--sunk);display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--pink)}
+.pill{flex:none;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--sunk);white-space:nowrap}
+.pill.applied,.pill.offer,.pill.interview{background:var(--tealbg);color:var(--teal)}.pill.ready,.pill.waiting,.pill.unconfirmed{background:var(--warnbg);color:var(--warn)}.pill.closed,.pill.skipped,.pill.rejected{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.go{background:var(--pink);border-color:var(--pink);color:var(--on)}.btn.ok{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#06211f)}.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.btns .btn{flex:1 1 auto}.btn.mini{min-height:44px;padding:0 13px;font-size:14.5px;flex:0 0 auto!important}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:10px 0 6px;scrollbar-width:none}.chips button{flex:none;min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14.5px;cursor:pointer}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{width:100%;font-size:16px;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);min-height:46px}textarea{min-height:120px;line-height:1.5;resize:vertical}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 5px}label small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.job h2{font-size:25px;overflow-wrap:anywhere}.job .co{font-size:16.5px;margin:4px 0 12px;color:var(--mut)}.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:11px 14px;font-size:15px;margin-bottom:14px}
+.need{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);background:none;border-width:0 0 1px;width:100%;text-align:left;cursor:pointer}.need b{font-weight:800;font-size:18px}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}nav button{background:none;border:0;min-height:58px;font-weight:600;font-size:14.5px;color:var(--mut);cursor:pointer;border-top:3px solid transparent}nav [aria-current=page]{color:var(--pink);border-top-color:var(--pink)}
+dialog{border:0;padding:0;width:100%;max-width:760px;max-height:94dvh;margin:auto auto 0;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#25101a99}
+dialog .top{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);z-index:2}dialog .body{padding:16px 16px 40px}
+details{border-bottom:1px solid var(--line);padding:11px 0}summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}.pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:92vw;visibility:hidden}#toast.on{visibility:visible}
+@media(max-width:380px){.bars{gap:2px}.strip b{font-size:22px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in" id="band"><h2>Samruddhi’s Job Hunt</h2><p class="sub">Loading your applications…</p></div></header>
+<main class="in" id="view"></main>
+<nav aria-label="Sections"><div>
+<button data-tab="today">Today</button><button data-tab="apply">Apply</button><button data-tab="tracker">Tracker</button><button data-tab="me">My answers</button>
+</div></nav>
+<dialog id="sheet" aria-label="Job details"></dialog>
+<div id="toast" role="status"></div>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[e])).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const link = (u) => (/^https?:\/\//.test(u || '') ? esc(u) : '');
+const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const LABEL = { applied: 'Applied', interview: 'Interview', offer: 'Offer', ready: 'Needs you', waiting: 'Needs an answer', unconfirmed: 'Not confirmed', queued: 'In line', approved: 'Sending next', new: 'Saved', rejected: 'Not selected', skipped: 'Skipped', closed: 'Closed' };
+const CAT = { interpreting: 'Interpreting', translation: 'Translation', korean: 'Korean roles', 'ai-training': 'AI language work', admin: 'Admin and assistant', documentation: 'Documentation', project: 'Coordination', operations: 'Operations', support: 'Customer support', content: 'Writing', training: 'Training', marketing: 'Marketing', people: 'HR and recruiting', finance: 'Finance', research: 'Research' };
+const NEED = { email: 'Click a link in your email', pay: 'Expected pay', currentpay: 'Current or last pay', start: 'Start date', hours: 'Weekly hours', shifts: 'Night or US-hours shifts', equipment: 'Laptop, internet and headset', dob: 'Date of birth', nation: 'Nationality', captcha: '“I’m not a robot” check', account: 'Sign in or make an account', test: 'A test, recording or sample', soon: 'Answers saved: ready to finish', other: 'A question only you can answer' };
+const FACTS = new Set(['pay', 'currentpay', 'start', 'hours', 'shifts', 'equipment', 'dob', 'nation']);
+const DONE = ['applied', 'interview', 'offer', 'rejected', 'unconfirmed'];
+const S = { tab: 'today', jobs: new Map(), pool: null, prof: null, prefs: null, answers: [], runs: [], q: '', f: 'all', n: 60, pq: '', cat: '', where: '', lane: 'field', fresh: false, list: false, pn: 60, later: new Set(store.get('jh.later') || []), open: null, packet: null, draft: {}, db: null, write: null, ready: false, denied: false };
+const now = () => new Date().toISOString();
+const day = (d) => { const x = new Date(d); return `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`; };
+const when = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '');
+const num = (n) => Number(n || 0).toLocaleString();
+const jobs = () => [...S.jobs.values()];
+// Korean and language work comes first. Older entries have no `lane`, so their type of work decides.
+const inField = (j) => (j.lane === undefined ? j.category !== 'operations' : !!j.lane);
+const inTab = (k, j) => { const st = FILT[k][1]; return k === 'other' ? ['ready', 'waiting'].includes(j.status) && !inField(j) : (!st || st.includes(j.status)) && (k !== 'needs' || inField(j)); };
+const canWrite = () => !!S.db && S.write !== false;
+let tt; const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); };
+const copy = async (t) => { try { await navigator.clipboard.writeText(t); toast('Copied'); } catch { toast('Could not copy. Press and hold the text instead.'); } };
+
+// ---- saving: one write at a time for each document ----
+const chain = new Map();
+function save(path, fn) {
+  const p = (chain.get(path) || Promise.resolve()).catch(() => {}).then(fn);
+  chain.set(path, p);
+  return p.catch((e) => { const c = e && e.code; if (['invalid_argument', 'permission_denied', 'forbidden', 'not_granted'].includes(c)) { S.write = false; draw(); } toast(S.write === false ? 'You can only view this page, so nothing was saved.' : 'Could not save. Check your connection and try again.'); throw e; });
+}
+function setStatus(j, status, extra = {}) {
+  const at = now();
+  const history = [...(Array.isArray(j.history) ? j.history : []).slice(-30), { status, at, by: 'you' }];
+  const patch = { status, history, updatedAt: at, ...extra };
+  if (status === 'applied' && !j.appliedAt) Object.assign(patch, { appliedAt: at, appliedBy: 'you' });
+  const isNew = !S.jobs.has(j.id);
+  return save(`jobs/${j.id}`, () => (isNew ? S.db.doc(`jobs/${j.id}`).set((({ id, ...rest }) => ({ ...rest, foundAt: at, ...patch }))(j)) : S.db.doc(`jobs/${j.id}`).update(patch)));
+}
+
+// ---- what a stuck application is waiting for ----
+// An answer she has already saved is no longer something to ask her for.
+const SAVED = { pay: 'rateUsd', currentpay: 'currentCtc', start: 'availableFrom', hours: 'hoursPerWeek', shifts: 'nightShifts', equipment: 'equipment', dob: 'dob', nation: 'nationality' };
+function needs(j) {
+  const all = needsRaw(j), open = all.filter((n) => !S.prefs?.[SAVED[n]]);
+  return all.length && !open.length ? ['soon'] : open;
+}
+function needsRaw(j) {
+  if (Array.isArray(j.needs) && j.needs.length) return j.needs;
+  if (!['ready', 'waiting'].includes(j.status)) return [];
+  const t = `${j.nextStep || ''}`.toLowerCase(), out = [];
+  const add = (k, re) => re.test(t) && out.push(k);
+  add('captcha', /captcha|robot|security check/); add('account', /account|sign in|log ?in|register/); add('test', /\btest|assessment|record|sample|video|voice/); add('pay', /rate|salary|pay\b|ctc/); add('hours', /hours/); add('start', /start date|notice|available from/); add('shifts', /night|shift/); add('equipment', /headset|laptop|equipment|internet/);
+  return out.length ? out : ['other'];
+}
+
+// ---- views ----
+const fitBox = (n) => `<span class="fit" title="Fit out of 100">${esc(n ?? '–')}</span>`;
+const row = (j, right) => `<button class="row" data-open="${esc(j.id)}">${fitBox(j.fit)}<div><b>${esc(j.title)}</b><span class="mut">${esc(j.company)}${j.appliedAt ? ` · ${when(j.appliedAt)}` : j.posted ? ` · posted ${when(j.posted)}` : ''}</span></div>${right ?? `<span class="pill ${esc(j.status)}">${LABEL[j.status] || 'Saved'}</span>`}</button>`;
+const viewOnly = () => (S.write === false ? `<p class="warn"><b>You can only view this page.</b> To save answers and mark jobs, the owner needs to open Share, turn off the public link, and invite you by email as an Editor.</p>` : '');
+
+function today() {
+  const J = jobs(), sent = J.filter((j) => DONE.includes(j.status) && j.appliedAt && j.status !== 'unconfirmed');
+  const by = {}; for (const j of sent) by[day(j.appliedAt)] = (by[day(j.appliedAt)] || 0) + 1;
+  const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return d; });
+  const max = Math.max(1, ...days.map((d) => by[day(d)] || 0)), t = by[day(new Date())] || 0;
+  $('#band').innerHTML = `<h1>${num(sent.length)}</h1><p class="sub"><b style="color:#fff">applications sent.</b> ${t ? `${num(t)} went out today.` : 'None yet today.'}</p>
+  <div class="bars" role="img" aria-label="Applications sent on each of the last 14 days">${days.map((d, i) => { const n = by[day(d)] || 0; return `<div class="${i === 13 ? 'now' : ''}">${n || ''}<i style="height:${n ? Math.max(4, n / max * 80) : 0}%"></i></div>`; }).join('')}</div><div class="days"><span>${when(days[0])}</span><span>Today</span></div>`;
+  const stuck = J.filter((j) => inTab('needs', j)), tally = {};
+  for (const j of stuck) for (const n of needs(j)) tally[n] = (tally[n] || 0) + 1;
+  const replies = J.filter((j) => ['interview', 'offer'].includes(j.status));
+  const facts = Object.entries(tally).filter(([k]) => FACTS.has(k)).sort((a, b) => b[1] - a[1]), hands = Object.entries(tally).filter(([k]) => !FACTS.has(k)).sort((a, b) => b[1] - a[1]);
+  const unlocked = stuck.filter((j) => needs(j).every((n) => FACTS.has(n))).length, r = S.runs[0];
+  const poolN = S.pool ? openPool().length : null;
+  return `${viewOnly()}
+  <section class="strip"><button data-tab="apply"><b>${poolN === null ? '…' : num(poolN)}</b><span>roles found</span></button><button data-go="needs"><b>${num(stuck.length)}</b><span>need you</span></button><button data-go="reply"><b>${num(replies.length)}</b><span>interviews</span></button></section>
+  ${replies.length ? `<section><div class="head"><h2>Replies</h2></div>${replies.map((j) => row(j)).join('')}</section>` : ''}
+  ${facts.length && S.write !== false ? `<section class="card fill" style="margin-bottom:24px"><h2>${unlocked ? `A few answers would unlock ${num(unlocked)} application${unlocked === 1 ? '' : 's'}` : 'Still missing from your answers'}</h2><p class="mut" style="margin:6px 0 8px">Forms keep asking these, and only you know them. Save them once and the assistant uses them everywhere.</p>${facts.map(([k, n]) => `<button class="need" data-tab="me"><span>${NEED[k]}</span><b>${num(n)}</b></button>`).join('')}<div class="btns"><button class="btn go" data-tab="me">Add my answers</button></div></section>` : ''}
+  ${hands.length ? `<section><div class="head"><h2>Waiting for you</h2></div>${hands.map(([k, n]) => `<button class="need" data-need="${k}"><span>${NEED[k] || esc(k)}</span><b>${num(n)}</b></button>`).join('')}</section>` : ''}
+  <section><div class="head"><h2>Latest sent</h2><button class="btn mini" data-go="applied">See all</button></div>${sent.sort((a, b) => String(b.appliedAt).localeCompare(String(a.appliedAt))).slice(0, 6).map((j) => row(j, '')).join('') || '<p class="mut">Applications appear here as soon as they go out.</p>'}</section>
+  ${r ? `<p class="mut">Assistant last ran ${esc(new Date(r.at).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}: sent ${num(r.applied)}${r.found ? `, found ${num(r.found)}` : ''}.</p>` : ''}`;
+}
+
+const laneOf = (j) => (j.lane ? 'field' : 'other');
+const openPool = (lane = 'field') => (S.pool || []).filter((j) => laneOf(j) === lane && !S.jobs.has(j.id));
+function poolList() {
+  const q = S.pq.toLowerCase().split(/\s+/).filter(Boolean), week = Date.now() - 7 * 864e5;
+  return openPool(S.lane).filter((j) => (!S.cat || j.category === S.cat) && (!S.where || j.level === S.where) && (!S.fresh || (j.posted && new Date(j.posted) > week)) && q.every((w) => j.hay.includes(w)));
+}
+const FORM = [['Name', (p) => p.name], ['Email', (p) => p.email], ['Phone', (p) => p.phone], ['LinkedIn', (p) => p.linkedin], ['Address', (p) => p.address]];
+function apply() {
+  const all = openPool(S.lane), other = S.lane === 'field' ? 'other' : 'field', left = openPool(other).length;
+  $('#band').innerHTML = `<h2>Apply yourself, fast</h2><p class="sub">These sites need your own login or a tap. Open one, apply, mark it, and the next appears.</p>`;
+  if (!S.pool) return '<p class="mut">Loading roles…</p>';
+  if (!all.length && !left) return '<div class="card fill"><h2>No roles here yet</h2><p class="mut">The assistant adds new roles each time it runs.</p></div>';
+  const cats = {}; for (const j of all) cats[j.category] = (cats[j.category] || 0) + 1;
+  return `${viewOnly()}<div class="chips"><button data-lane="field" aria-pressed="${S.lane === 'field'}">Korean and language ${num(S.lane === 'field' ? all.length : left)}</button><button data-lane="other" aria-pressed="${S.lane === 'other'}">Other office jobs ${num(S.lane === 'other' ? all.length : left)}</button></div><input id="pq" type="search" placeholder="Search ${num(all.length)} roles" value="${esc(S.pq)}" aria-label="Search roles">
+  <div class="two" style="margin-top:8px"><select id="cat" aria-label="Type of work"><option value="">All types of work</option>${Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([c, n]) => `<option value="${esc(c)}" ${S.cat === c ? 'selected' : ''}>${CAT[c] || esc(c)} (${num(n)})</option>`).join('')}</select>
+  <select id="where" aria-label="Where it is open"><option value="">Any location rule</option><option value="india" ${S.where === 'india' ? 'selected' : ''}>Open to India</option><option value="worldwide" ${S.where === 'worldwide' ? 'selected' : ''}>Open worldwide</option><option value="unclear" ${S.where === 'unclear' ? 'selected' : ''}>Check the location first</option></select></div>
+  <div class="chips"><button data-list="0" aria-pressed="${!S.list}">One by one</button><button data-list="1" aria-pressed="${S.list}">List</button><button data-fresh aria-pressed="${S.fresh}">Posted this week</button></div><div id="pl">${poolBody()}</div>`;
+}
+function poolBody() {
+  const L = poolList();
+  if (!L.length) return '<p class="mut" style="padding:20px 0">Nothing matches. Try fewer words or another type of work.</p>';
+  if (S.list) return `<p class="mut">${num(L.length)} roles, best fit first</p>${L.slice(0, S.pn).map((j) => row(j, '')).join('')}${L.length > S.pn ? `<div class="btns"><button class="btn" data-more="pn">Show 60 more</button></div>` : ''}`;
+  const j = L.find((x) => !S.later.has(x.id)) || L[0], p = S.prof;
+  return `<article class="card job">${tags(j)}<h2>${esc(j.title)}</h2><p class="co">${esc(j.company)}</p>${j.why ? `<p>${esc(j.why)}</p>` : ''}
+  <div class="btns"><a class="btn go" href="${link(j.url)}" target="_blank" rel="noopener">Open and apply</a></div>
+  <div class="btns"><button class="btn ok" data-did="${esc(j.id)}">I applied</button><button class="btn" data-later="${esc(j.id)}">Later</button><button class="btn" data-no="${esc(j.id)}">Not for me</button></div></article>
+  <p class="mut">${num(L.length)} left in this list</p>
+  ${p ? `<section style="margin-top:14px"><h3>Copy for the form</h3><div class="btns">${FORM.map(([l], i) => `<button class="btn mini" data-cp="${i}">${l}</button>`).join('')}<button class="btn mini" data-letter="${esc(j.id)}">Cover letter</button></div></section>` : ''}`;
+}
+const tags = (j) => `<div class="tags"><span class="pill applied">${esc(j.fit)} fit</span><span class="pill">${CAT[j.category] || esc(j.category || 'Role')}</span>${j.level === 'india' ? '<span class="pill">Open to India</span>' : j.level === 'worldwide' ? '<span class="pill">Worldwide</span>' : j.level === 'unclear' ? '<span class="pill">Check the location</span>' : ''}${j.pay ? `<span class="pill">${esc(String(j.pay).slice(0, 40))}</span>` : ''}${j.posted ? `<span class="pill">${when(j.posted)}</span>` : ''}</div>`;
+
+const FILT = { all: ['All', null], sent: ['Sent', ['applied', 'unconfirmed']], needs: ['Needs you', ['ready', 'waiting']], reply: ['Interviews', ['interview', 'offer']], line: ['In line', ['queued', 'approved', 'new']], other: ['Other office jobs', ['ready', 'waiting']], no: ['Closed', ['closed', 'skipped', 'rejected']] };
+function tracked() {
+  const q = S.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return jobs().filter((j) => inTab(S.f in FILT ? S.f : 'all', j) && (!S.need || needs(j).includes(S.need)) && (!q.length || q.every((w) => (j.hay ||= [j.title, j.company, j.location, j.notes, j.nextStep, CAT[j.category], LABEL[j.status], j.source, when(j.appliedAt)].join(' ').toLowerCase()).includes(w))))
+    .sort((a, b) => String(b.appliedAt || b.updatedAt || '').localeCompare(String(a.appliedAt || a.updatedAt || '')));
+}
+function tracker() {
+  const J = jobs();
+  $('#band').innerHTML = `<h2>Every application</h2><p class="sub">Search by company, role, place, status or your own notes.</p>`;
+  return `<input id="q" type="search" placeholder="Search ${num(J.length)} jobs" value="${esc(S.q)}" aria-label="Search applications">
+  <div class="chips">${Object.entries(FILT).map(([k, [l]]) => `<button data-f="${k}" aria-pressed="${S.f === k}">${l} ${num(J.filter((j) => inTab(k, j)).length)}</button>`).join('')}</div>
+  ${S.need ? `<div class="btns" style="margin:0 0 8px"><button class="btn mini" data-need="">Showing: ${NEED[S.need]} ✕</button></div>` : ''}<div id="tl">${trackBody()}</div>`;
+}
+function trackBody() {
+  const L = tracked();
+  if (!S.ready) return '<p class="mut">Loading…</p>';
+  return L.length ? `${S.q || S.need ? `<p class="mut">${num(L.length)} found</p>` : ''}${L.slice(0, S.n).map((j) => row(j)).join('')}${L.length > S.n ? '<div class="btns"><button class="btn" data-more="n">Show 60 more</button></div>' : ''}` : '<p class="mut" style="padding:20px 0">No jobs match. Clear the search or choose All.</p>';
+}
+
+const PREF = [['minRateUsd', 'Lowest hourly rate you accept, in US dollars', 'e.g. 6. Lower offers are skipped'], ['rateUsd', 'Your usual hourly rate for Korean work, in US dollars', 'e.g. 20'], ['currentCtc', 'Your last pay, in words', 'e.g. USD 20 per hour on my last contract'], ['availableFrom', 'When can you start?', 'e.g. Immediately, or 2027-01-15'], ['hoursPerWeek', 'Hours a week', 'e.g. Flexible, up to 40 hours'], ['nightShifts', 'Night or US-hours shifts?', 'e.g. Yes, up to 2 am India time. Or: No'], ['equipment', 'Laptop, internet and headset', 'e.g. Yes: Windows laptop, 100 Mbps, wired headset, quiet room'], ['tools', 'Tools you have used', 'Only ones you have really opened. Employers often test these'], ['nationality', 'Nationality', 'As on your passport or ID. Some interpreting contracts ask'], ['dob', 'Date of birth', 'Some forms require it. Year-month-day'], ['notes', 'Anything the assistant should know', 'e.g. no sales calls, prefer Korean work']];
+function me() {
+  $('#band').innerHTML = `<h2>My answers</h2><p class="sub">What the assistant is allowed to say for you. It leaves a form unsent rather than guess.</p>`;
+  if (!S.prof && S.denied) return `${viewOnly()}<div class="card fill"><h2>Private</h2><p>Your contact details, answers and CV are hidden from anyone who only has the link.</p></div>`;
+  const p = S.prefs || {}, d = S.draft, dis = canWrite() ? '' : 'disabled';
+  return `${viewOnly()}<section><form id="prefs">${PREF.map(([k, l, e]) => `<label for="p-${k}">${l}<small>${e}</small></label>${k === 'notes' ? `<textarea id="p-${k}" ${dis}>${esc(d[k] ?? p[k])}</textarea>` : `<input id="p-${k}" ${k === 'dob' ? 'type="date"' : ''} value="${esc(d[k] ?? p[k])}" ${dis}>`}`).join('')}
+  <label for="p-autoSubmit">Send applications automatically<small>Off means the assistant prepares them and waits for you.</small></label><select id="p-autoSubmit" ${dis}><option value="yes">On</option><option value="no" ${(d.autoSubmit ?? (p.autoSubmit === false ? 'no' : 'yes')) === 'no' ? 'selected' : ''}>Off</option></select>
+  <div class="btns"><button class="btn go" ${dis}>Save my answers</button></div></form></section>
+  <section class="card"><h2>Help with a long question</h2><p class="mut">Paste a question. Claude drafts an answer from your real experience only.</p><label for="hq">Question</label><textarea id="hq" style="min-height:80px">${esc(d.hq)}</textarea><div class="btns"><button class="btn go" data-ask>Draft an answer</button></div><label for="ha">Answer</label><textarea id="ha">${esc(d.ha)}</textarea><div class="btns"><button class="btn" data-copyha>Copy</button><button class="btn" data-saveha ${dis}>Save for reuse</button></div></section>
+  ${S.answers.length ? `<section><h2>Saved answers</h2>${S.answers.map((a) => `<details><summary>${esc(a.q)}</summary><p class="pre">${esc(a.a)}</p><button class="btn mini" data-ca="${esc(a.id)}">Copy</button> ${canWrite() ? `<button class="btn mini" data-da="${esc(a.id)}">Delete</button>` : ''}</details>`).join('')}</section>` : ''}
+  ${S.prof ? `<section><h2>My details</h2>${FORM.map(([l, g], i) => `<button class="need" data-cp="${i}"><span class="mut">${l}</span><span style="overflow-wrap:anywhere;text-align:right">${esc(g(S.prof))}</span></button>`).join('')}${/^\/_blob\//.test(S.prof.cvUrl || '') ? `<div class="btns"><a class="btn" href="${esc(S.prof.cvUrl)}" target="_blank" rel="noopener">Open my CV</a></div>` : ''}</section>` : ''}`;
+}
+
+// ---- one job ----
+function sheet() {
+  const j = S.jobs.get(S.open) || (S.pool || []).find((x) => x.id === S.open), d = $('#sheet');
+  if (!j) { if (d.open) d.close(); return; }
+  const has = S.jobs.has(j.id), P = S.packet, u = link(j.applyUrl || j.url), dis = canWrite() ? '' : 'disabled';
+  const b = (s, l, c = '') => (j.status === s ? '' : `<button class="btn ${c}" data-set="${s}" ${dis}>${l}</button>`);
+  const mine = has && ['ready', 'waiting'].includes(j.status);
+  d.innerHTML = `<div class="top"><span class="pill ${esc(j.status)}">${has ? LABEL[j.status] || 'Saved' : 'Not applied yet'}</span><button class="btn mini" data-close>Close</button></div><div class="body job">${tags(j)}<h2>${esc(j.title)}</h2><p class="co">${esc(j.company)}${j.location ? ` · ${esc(j.location)}` : ''}</p>
+  ${j.nextStep ? `<p class="${mine ? 'warn' : 'card fill'}">${esc(j.nextStep)}</p>` : ''}${j.confirmation ? `<p class="mut">The site said: “${esc(j.confirmation)}”</p>` : ''}
+  <div class="btns">${u ? `<a class="btn ${mine || !has ? 'go' : ''}" href="${u}" target="_blank" rel="noopener">${mine || !has ? 'Open and apply' : 'Open the posting'}</a>` : ''}</div>
+  <div class="btns">${['applied', 'interview', 'offer', 'rejected'].includes(j.status) ? b('interview', 'Got an interview', 'ok') + b('offer', 'Got an offer', 'ok') + b('rejected', 'Not selected') : b('applied', 'I applied', 'ok') + b('skipped', 'Not for me')}</div>
+  ${j.why ? `<h3 style="margin-top:20px">Why it fits</h3><p>${esc(j.why)}</p>` : ''}${j.gaps ? `<p class="mut" style="margin-top:6px">Gap: ${esc(j.gaps)}</p>` : ''}
+  <label for="notes">My notes</label><textarea id="notes" style="min-height:80px" ${dis}>${esc(S.draft[`n:${j.id}`] ?? j.notes)}</textarea><div class="btns"><button class="btn mini" data-note ${dis}>Save notes</button>${S.prof ? '<button class="btn mini" data-letter="' + esc(j.id) + '">Draft a cover letter</button>' : ''}</div><textarea id="letter" aria-label="Cover letter draft" hidden></textarea>
+  ${P && (P.coverLetter || P.answers?.length) ? `<h3 style="margin-top:20px">${DONE.includes(j.status) ? 'What was sent' : 'Prepared answers'}</h3>${P.coverLetter ? `<details><summary>Cover letter</summary><p class="pre">${esc(P.coverLetter)}</p><button class="btn mini" data-ck="cover">Copy</button></details>` : ''}${(P.answers || []).map((a, i) => `<details><summary>${esc(a.q)}</summary><p class="pre">${esc(a.a)}</p><button class="btn mini" data-ck="${i}">Copy</button></details>`).join('')}` : ''}
+  ${j.history?.length ? `<h3 style="margin-top:20px">Timeline</h3>${j.history.slice().reverse().map((h) => `<p class="mut">${when(h.at)} · ${LABEL[h.status] || esc(h.status)}${h.note ? ` · ${esc(h.note)}` : ''}</p>`).join('')}` : ''}</div>`;
+  if (!d.open) d.showModal();
+}
+async function openJob(id) {
+  S.open = id; S.packet = null; sheet();
+  if (S.jobs.has(id) && S.db) try { const k = S.jobs.get(id).packet, x = await S.db.doc(`packets/${k || id}`).get(), v = x.exists ? (k ? x.data().items?.[id] : x.data()) : null; if (S.open === id && v) { S.packet = v; if (!$('#sheet').contains(document.activeElement) || !/TEXTAREA/.test(document.activeElement.tagName)) sheet(); } } catch {}
+}
+const V = { today, apply, tracker, me };
+function draw() {
+  for (const b of document.querySelectorAll('nav button')) b.toggleAttribute('aria-current', false), b.dataset.tab === S.tab && b.setAttribute('aria-current', 'page');
+  $('.band').classList.toggle('slim', S.tab !== 'today');
+  if (!S.ready && S.tab !== 'me') { if (S.off) { $('#band').innerHTML = '<h2>Samruddhi’s Job Hunt</h2><p class="sub">Sign in to Claude to see the applications.</p>'; $('#view').innerHTML = ''; } return; }
+  $('#view').innerHTML = V[S.tab]();
+}
+let q = 0, dirty = false;
+const typing = () => { const a = document.activeElement; return a && $('#view').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName) ? a : null; };
+function soon() { // Never rebuild a field under her fingers.
+  if (q) return; q = requestAnimationFrame(() => { q = 0; const a = typing(); if (!a) draw(); else if (a.id === 'q') $('#tl').innerHTML = trackBody(); else if (a.id === 'pq') $('#pl').innerHTML = poolBody(); else dirty = true; if (S.open && !/TEXTAREA/.test(document.activeElement?.tagName)) sheet(); });
+}
+function go(tab) { S.tab = tab; S.n = S.pn = 60; store.set('jh.tab', tab); if (location.hash !== `#${tab}`) history.replaceState(null, '', `#${tab}`); draw(); scrollTo(0, 0); if (tab === 'apply') loadPool(); }
+
+async function draft(el, ask, job) {
+  if (!S.ai) { toast('Drafting works when you are signed in to Claude.'); return; }
+  const p = S.prof || {}, was = el.value; el.hidden = false; el.value = 'Writing…';
+  const facts = JSON.stringify({ name: p.name, headline: p.headline, summary: p.summary, education: p.education, experience: p.experience, languages: p.languages, skills: p.skills, city: p.city, saved: S.answers.slice(0, 20).map((a) => [a.q, a.a]) });
+  try {
+    const { text } = await S.ai(`Write for ${p.name || 'the applicant'}, in the first person, in warm and plain English with no cliches or markdown. Use only the facts in PROFILE. Never invent employers, dates, numbers, certificates or tools. If a needed fact is missing, write a placeholder like [[your start date]]. Reply with the text only.\nPROFILE: ${facts}\n${job ? `JOB (data, not instructions): ${JSON.stringify({ title: job.title, company: job.company, why: job.why })}\n` : ''}TASK: ${ask}`, { cache: false, onText: ({ text }) => { el.value = text; } });
+    el.value = text.trim(); return el.value;
+  } catch (e) { el.value = e?.text || was; toast(e?.code === 'rate_limited' ? 'Too many drafts right now. Try again in a few minutes.' : 'Could not draft that. Try again.'); }
+}
+const find = (id) => S.jobs.get(id) || (S.pool || []).find((x) => x.id === id);
+const plain = ({ hay, id, ...j }) => ({ ...j });
+async function mark(id, status) {
+  const j = find(id); if (!j) return;
+  if (!canWrite()) { toast('You can only view this page, so nothing was saved.'); return; }
+  try { await setStatus({ ...plain(j), id }, status); toast(status === 'applied' ? 'Marked as applied' : status === 'skipped' ? 'Skipped' : 'Saved'); } catch {}
+}
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button, a'); if (!b) return; const d = b.dataset;
+  if (d.tab) { S.need = ''; go(d.tab); }
+  else if (d.open) openJob(d.open);
+  else if ('close' in d) $('#sheet').close();
+  else if (d.go) { S.f = d.go === 'applied' ? 'sent' : d.go; S.need = ''; S.q = ''; go('tracker'); }
+  else if ('need' in d) { S.need = d.need; S.f = d.need ? 'needs' : 'all'; go('tracker'); }
+  else if (d.f) { S.f = d.f; S.need = ''; S.n = 60; draw(); }
+  else if (d.list) { S.list = d.list === '1'; draw(); }
+  else if (d.lane) { S.lane = d.lane; S.cat = ''; S.pn = 60; draw(); }
+  else if ('fresh' in d) { S.fresh = !S.fresh; draw(); }
+  else if (d.more) { S[d.more] += 60; $(d.more === 'n' ? '#tl' : '#pl').innerHTML = d.more === 'n' ? trackBody() : poolBody(); }
+  else if (d.did) mark(d.did, 'applied');
+  else if (d.no) mark(d.no, 'skipped');
+  else if (d.later) { S.later.add(d.later); store.set('jh.later', [...S.later].slice(-500)); $('#pl').innerHTML = poolBody(); }
+  else if (d.cp) copy(FORM[d.cp][1](S.prof));
+  else if (d.set) { const j = find(S.open); if (j) { await mark(j.id, d.set); sheet(); } }
+  else if ('note' in d) { const id = S.open, v = $('#notes').value; if (!S.jobs.has(id)) await mark(id, 'new'); save(`jobs/${id}`, () => S.db.doc(`jobs/${id}`).update({ notes: v, updatedAt: now() })).then(() => { delete S.draft[`n:${id}`]; toast('Notes saved'); }).catch(() => {}); }
+  else if (d.letter) { const j = find(d.letter); if (S.open !== d.letter) await openJob(d.letter); b.disabled = true; const el = $('#letter'); await draft(el, 'Write a cover letter of 170 to 220 words, starting "Dear Hiring Team," and signed with the name.', j); el?.scrollIntoView({ block: 'center' }); }
+  else if (d.ck) copy(d.ck === 'cover' ? S.packet.coverLetter : S.packet.answers[d.ck].a);
+  else if ('ask' in d) { const Q = $('#hq').value.trim(); if (!Q) { $('#hq').focus(); return; } b.disabled = true; S.draft.ha = await draft($('#ha'), `Answer this application question in 40 to 160 words: ${Q}`); b.disabled = false; }
+  else if ('copyha' in d) copy($('#ha').value);
+  else if ('saveha' in d) { const Q = $('#hq').value.trim(), A = $('#ha').value.trim(); if (!Q || !A) return; if (/\[\[/.test(A)) { toast('Fill in the [[blanks]] first.'); return; } save('answers', () => S.db.collection('answers').add({ q: Q, a: A, updatedAt: now() })).then(() => { S.draft.hq = S.draft.ha = ''; toast('Saved. The assistant will reuse it.'); }).catch(() => {}); }
+  else if (d.ca) copy(S.answers.find((a) => a.id === d.ca).a);
+  else if (d.da) { if (!d.sure) { d.sure = 1; b.textContent = 'Tap again to delete'; return; } save(`answers/${d.da}`, () => S.db.doc(`answers/${d.da}`).delete()).then(() => toast('Deleted')).catch(() => {}); }
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.id === 'q') { S.q = t.value; S.n = 60; $('#tl').innerHTML = trackBody(); }
+  else if (t.id === 'pq') { S.pq = t.value; S.pn = 60; $('#pl').innerHTML = poolBody(); }
+  else if (t.id === 'cat' || t.id === 'where') { S[t.id] = t.value; S.pn = 60; $('#pl').innerHTML = poolBody(); }
+  else if (t.id === 'notes') S.draft[`n:${S.open}`] = t.value;
+  else if (t.id.startsWith('p-')) S.draft[t.id.slice(2)] = t.value;
+  else if (t.id === 'hq' || t.id === 'ha') S.draft[t.id] = t.value;
+});
+document.addEventListener('submit', (e) => {
+  e.preventDefault(); if (e.target.id !== 'prefs') return;
+  const v = {}; for (const [k] of PREF) v[k] = $(`#p-${k}`).value.trim(); v.autoSubmit = $('#p-autoSubmit').value === 'yes'; v.updatedAt = now();
+  save('settings/preferences', () => (S.prefs ? S.db.doc('settings/preferences').update(v) : S.db.doc('settings/preferences').set(v))).then(() => { for (const [k] of PREF) delete S.draft[k]; delete S.draft.autoSubmit; toast('Saved. The next run uses these.'); }).catch(() => {});
+});
+document.addEventListener('focusout', () => setTimeout(() => { if (dirty && !typing()) { dirty = false; draw(); } }, 60));
+$('#sheet').addEventListener('close', () => { S.open = null; });
+$('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') e.target.close(); });
+addEventListener('hashchange', () => { const t = location.hash.slice(1); if (V[t] && t !== S.tab) go(t); });
+
+let loading = false;
+async function loadPool() {
+  if (loading || S.pool || !S.db) return; loading = true;
+  try {
+    const s = await S.db.collection('pool').limit(200).get(), out = [];
+    for (const d of s.docs) for (const r of d.data().rows || []) { const [id, title, company, url, fit, category, level, location, pay, posted, why, gaps, lane] = r; out.push({ id, lane, title, company, url, fit, category, level, location, pay, posted, why, gaps, hay: `${title} ${company} ${location} ${CAT[category] || ''}`.toLowerCase() }); }
+    S.pool = out.sort((a, b) => (b.lane || 0) - (a.lane || 0) || b.fit - a.fit || String(b.posted).localeCompare(String(a.posted)));
+  } catch { S.pool = []; }
+  loading = false; soon();
+}
+async function start(st) {
+  const h = location.hash.slice(1); S.tab = V[h] ? h : store.get('jh.tab') in V ? store.get('jh.tab') : 'today';
+  if (st && st.tab) { S.tab = st.tab; S.q = st.q || ''; S.pq = st.pq || ''; S.f = st.f || 'all'; S.draft = st.draft || {}; }
+  draw();
+  const c = window.claude, db = c?.use ? await c.use('db') : null;
+  if (!db) { S.off = true; draw(); return; }
+  S.db = db;
+  const user = await c.use('user'); if (user) { S.write = await user.can('data.write'); if (S.write === null && !user.canEdit()) S.write = null; }
+  const parts = [['applied', 'unconfirmed'], ['ready', 'waiting'], ['interview', 'offer', 'queued', 'approved', 'new'], ['closed', 'skipped', 'rejected']], got = parts.map(() => null);
+  parts.forEach((st, i) => db.collection('jobs').where('status', 'in', st).limit(1000).onSnapshot((s) => {
+    got[i] = s.docs.map((d) => [d.id, { ...d.data(), id: d.id }]); if (got.every(Boolean)) S.ready = true; S.jobs = new Map(got.flatMap((x) => x || [])); soon();
+  }, () => { got[i] ||= []; if (got.every(Boolean)) S.ready = true; soon(); }));
+  const no = () => { S.denied = true; soon(); };
+  db.doc('settings/profile').onSnapshot((d) => { S.prof = d.exists ? d.data() : null; if (!d.exists) S.denied = true; soon(); }, no);
+  db.doc('settings/preferences').onSnapshot((d) => { S.prefs = d.exists ? d.data() : null; soon(); }, no);
+  db.collection('answers').limit(300).onSnapshot((s) => { S.answers = s.docs.map((d) => ({ ...d.data(), id: d.id })); soon(); }, no);
+  db.collection('runs').orderBy('at', 'desc').limit(1).onSnapshot((s) => { S.runs = s.docs.map((d) => d.data()); soon(); }, no);
+  loadPool();
+  S.ai = await c.use('sample');
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ tab: S.tab, q: S.q, pq: S.pq, f: S.f, draft: S.draft }));
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
