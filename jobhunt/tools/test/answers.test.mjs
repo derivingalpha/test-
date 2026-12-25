@@ -206,3 +206,22 @@ test('facts she has given are used, and only as far as they go', () => {
   assert.equal(a('Do you have experience with Papago?', yn).v, 'Yes');
   assert.equal(a('Can you issue invoices?', yn).kind, 'fact');
 });
+
+test('Indian salaries use her own yearly figures', () => {
+  const p = { ...said, salaryLakh: '14-16', minSalaryLakh: '10', canInvoice: 'Yes, I have invoiced clients before' }; const job = { level: 'india', category: 'korean' };
+  const a = (l, m = {}) => ask(l, { prefs: p, job, ...m });
+  assert.equal(a('Expected CTC (in LPA)', { type: 'number' }).v, '15');
+  assert.equal(a('Expected CTC (in LPA)').v, '14–16 LPA, negotiable');
+  assert.equal(a('Expected monthly salary (INR)', { type: 'number' }).v, '125000');
+  assert.equal(a('What is your salary expectation per month in INR?').v, 'INR 1,15,000–1,35,000 per month, negotiable');
+  assert.equal(quote('expected ctc', { ...job, pay: 'INR 800k–1200k/year' }, p).n, 1200000);
+  assert.equal(quote('expected ctc', { ...job, pay: 'INR 500k–900k/year' }, p).n, 1000000);
+  assert.equal(quote('expected ctc', { ...job, pay: 'INR 2000k–2500k/year' }, p).n, 2000000);
+  assert.equal(tooLow({ pay: 'INR 500k–900k/year' }, p), true);
+  assert.equal(tooLow({ pay: 'INR 80k–90k/month' }, p), false);
+  assert.equal(tooLow({ pay: 'USD 4–5/hour' }, p), true);
+  assert.equal(quote('hourly rate in usd', { category: 'interpreting', level: 'worldwide' }, p).n, 20);
+  assert.equal(a('Are you comfortable with the salary range for this role (up to 12 LPA)?', yn).v, 'Yes');
+  assert.equal(a('Are you comfortable with the salary range for this role (up to 6 LPA)?', yn).kind, 'fact');
+  assert.equal(a('Are you able to invoice (usually requires a VAT number or registered business)?', yn).v, 'Yes');
+});

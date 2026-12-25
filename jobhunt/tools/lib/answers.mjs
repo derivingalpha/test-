@@ -164,7 +164,7 @@ function pick(f, ctx) {
   }
   if (has(/relatives?\b|family members?\b/) && has(/work|employ/) && !has(/interpret/)) return ((prefs.noRelativesAt || []).some((c) => lc(job.company).includes(c)) ? (closed ? no() : ok('No')) : null) || need('fact', 'Relatives at the company');
   if (has(/other (indian|regional|local) languages?/) && F.otherIndian) return closed ? fit(F.otherIndian) || need('fact', 'Other Indian languages') : ok(F.otherIndian);
-  if (has(/\binvoic/) && closed) return need('fact', 'Sending invoices');
+  if (has(/\b(able|can|ability|comfortable|willing|do you)\b.{0,30}\binvoic/) && !has(/experience|software|process|how many/)) return (/^yes/i.test(prefs.canInvoice || '') ? (closed ? yes() : ok(prefs.canInvoice)) : null) || need('fact', 'Sending invoices');
   if (has(/(on|use|turn).{0,12}camera|camera (on|for)|webcam on/) && closed) return need('fact', 'Camera on during shifts');
   if (closed && has(/(current job|other (job|commitment)|study schedule|prior commitment).{0,60}(conflict|interfere|prevent)/)) return (/immediate/i.test(prefs.availableFrom || '') && /flex|full|40/i.test(prefs.hoursPerWeek || '') ? no() : null) || need('fact', 'Other commitments');
   if (has(/currency/) && has(/salary|\bpay\b|\bctc\b/) && has(/previous|current|last|present/) && !closed) return /usd|dollar/i.test(prefs.currentCtc || '') ? ok('USD') : /inr|rupee|₹/i.test(prefs.currentCtc || '') ? ok('INR') : need('fact', 'Current or last pay');
