@@ -1,9 +1,382 @@
 {
-  "_note": "Job boards swept by discover.mjs. Add a company's board token when you find one of its postings; remove tokens that keep returning 404.",
-  "greenhouse": ["alignerr", "scaleai", "duolingo", "coupang", "deepl", "lilt", "invisibletech", "turing", "toloka", "appen"],
-  "lever": ["welocalize", "weloglobal", "rws", "unbabel", "smartcat", "gengo", "translated", "acolad", "keywordsstudios", "andovar"],
-  "ashby": ["mercor", "micro1", "handshake", "deepgram", "elevenlabs"],
-  "remotive": ["korean", "hindi", "interpreter", "translator", "bilingual", "localization", "linguist"],
-  "jobicy": ["korean", "hindi", "translation", "interpreter", "bilingual"],
-  "remoteok": true
+  "_note": "Read by harvest.mjs. `freehire` entries are filter sets for freehire.me's public API (free for personal use; at most 10,000 rows per set). Board tokens that return 404 can be listed as dead in the app's meta/boards document, which works even when a run cannot push to git.",
+  "freehire": [
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "manatal"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "workable"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "lever"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "smartrecruiters"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "zohorecruit"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "greenhouse"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "ashby"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "keka"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "freshteam"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "dover"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "breezy"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "bamboohr"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "teamtailor"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "recruitee"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "jazzhr"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "gem"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "rippling"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "recruiterflow"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "workday"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "oracle"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "jibe"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "comeet"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "darwinbox"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "shine"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "foundit"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "jobgether"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "linkedin"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "cutshort"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "instahyre"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "naukri"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "iimjobs"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "indeed"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "himalayas"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "startupjobs"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "jobmesh"
+    },
+    {
+      "work_mode": "remote",
+      "countries": "in",
+      "source": "hirist"
+    },
+    {
+      "work_mode": "remote",
+      "regions": "global"
+    },
+    {
+      "work_mode": "remote",
+      "q": "korean"
+    },
+    {
+      "work_mode": "remote",
+      "q": "hindi"
+    },
+    {
+      "work_mode": "remote",
+      "q": "interpreter"
+    },
+    {
+      "work_mode": "remote",
+      "q": "translator"
+    },
+    {
+      "work_mode": "remote",
+      "q": "virtual assistant worldwide"
+    },
+    {
+      "work_mode": "remote",
+      "q": "data annotation"
+    },
+    {
+      "work_mode": "remote",
+      "q": "transcription"
+    },
+    {
+      "work_mode": "remote",
+      "q": "korean interpreter"
+    },
+    {
+      "work_mode": "remote",
+      "q": "korean translator"
+    },
+    {
+      "work_mode": "remote",
+      "q": "korean localization"
+    },
+    {
+      "work_mode": "remote",
+      "q": "korean speaking"
+    },
+    {
+      "work_mode": "remote",
+      "q": "한국어"
+    },
+    {
+      "work_mode": "remote",
+      "q": "통역"
+    },
+    {
+      "work_mode": "remote",
+      "q": "번역"
+    },
+    {
+      "work_mode": "remote",
+      "q": "interpreting"
+    },
+    {
+      "work_mode": "remote",
+      "q": "translation"
+    },
+    {
+      "work_mode": "remote",
+      "q": "localization"
+    },
+    {
+      "work_mode": "remote",
+      "q": "linguist"
+    },
+    {
+      "work_mode": "remote",
+      "q": "subtitle"
+    },
+    {
+      "work_mode": "remote",
+      "q": "captioning"
+    },
+    {
+      "work_mode": "remote",
+      "q": "transcriptionist"
+    },
+    {
+      "work_mode": "remote",
+      "q": "language specialist"
+    },
+    {
+      "work_mode": "remote",
+      "q": "bilingual"
+    },
+    {
+      "work_mode": "remote",
+      "q": "hindi interpreter"
+    },
+    {
+      "work_mode": "remote",
+      "q": "hindi translator"
+    },
+    {
+      "work_mode": "remote",
+      "q": "mtpe"
+    },
+    {
+      "work_mode": "remote",
+      "q": "lqa"
+    }
+  ],
+  "himalayas": [
+    {
+      "country": "IN"
+    },
+    {
+      "worldwide": "true"
+    },
+    {
+      "q": "korean"
+    },
+    {
+      "q": "hindi"
+    },
+    {
+      "q": "coordinator",
+      "country": "IN"
+    },
+    {
+      "q": "assistant",
+      "country": "IN"
+    },
+    {
+      "q": "customer support",
+      "country": "IN"
+    },
+    {
+      "q": "operations",
+      "country": "IN"
+    },
+    {
+      "q": "content",
+      "country": "IN"
+    },
+    {
+      "q": "interpreter"
+    },
+    {
+      "q": "translator"
+    },
+    {
+      "q": "localization"
+    },
+    {
+      "q": "linguist"
+    },
+    {
+      "q": "bilingual"
+    }
+  ],
+  "greenhouse": [
+    "agency",
+    "scaleai",
+    "duolingo",
+    "coupang",
+    "invisibletech",
+    "turing",
+    "toloka",
+    "appen"
+  ],
+  "lever": [
+    "weloglobal",
+    "rws",
+    "getwingapp",
+    "weekdayworks",
+    "lsaweb"
+  ],
+  "ashby": [
+    "mercor",
+    "handshake",
+    "deepgram",
+    "elevenlabs",
+    "DeepL"
+  ],
+  "remotive": true,
+  "jobicy": [
+    "",
+    "geo=apac",
+    "industry=supporting",
+    "industry=admin",
+    "industry=copywriting",
+    "industry=marketing",
+    "industry=hr"
+  ],
+  "remoteok": true,
+  "workingnomads": true
 }

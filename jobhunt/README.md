@@ -1,83 +1,48 @@
-# Samruddhi's Job Hunt
+# Job hunt
 
-A phone app plus a scheduled assistant that finds remote roles for Samruddhi (a Korean ⇄ English
-interpreter and translator, native in English and Hindi), applies to them in bulk, and tracks every application.
+A phone app and a scheduled assistant that look for remote Korean, interpreting, translation and Hindi language
+work, apply where a site allows it, and track every application.
 
-- **App (open on iPhone):** https://claude.ai/artifact/VBr3ScXntz2x65nsJNq2yz
-- **Assistant:** a Claude Code scheduled task that runs four times a day and follows [`RUNBOOK.md`](RUNBOOK.md)
+- **App:** https://claude.ai/artifact/VBr3ScXntz2x65nsJNq2yz
+- **Assistant:** a scheduled task, four times a day, that follows [`RUNBOOK.md`](RUNBOOK.md)
 
-## What she sees
+This repository is public. Contact details, the CV, employment history and saved answers belong in the app's private database,
+never here.
+
+## The app
 
 | Tab | What it's for |
 |---|---|
-| **Today** | Counts (new matches, need you, in progress, sent), anything waiting on her, best new matches, last assistant run |
-| **Matches** | New roles sorted by fit, with "why it fits" and "watch for" lines. Search and filter by kind of work. *Apply for me* / *Not for me* |
-| **Applications** | A tracker of every application, with search (company, role, status, notes) and status filters. Tap one for its answers, history and notes; mark interviews, offers and rejections |
-| **Me** | Her standing answers (rate, hours, start date, shifts, equipment, work status, kind of work), the auto-apply setting, an answer helper that drafts any long question from her CV, and saved answers |
+| **Today** | Applications sent, what's waiting and why, latest activity |
+| **Apply** | Roles that need a person: open one, apply with the prepared answers, mark it, and the next appears. Korean and language work first; other office jobs behind a switch |
+| **Tracker** | Every application, with search and status filters |
+| **My answers** | Pay, hours, start date, equipment, tools and other facts forms keep asking for, plus a helper for long questions |
 
-The app keeps its data in the artifact's private database (her contact details, the CV and every
-job). Nothing personal is committed to this repo.
+**To put it on an iPhone:** open the link in Safari while signed in to Claude, then Share → Add to Home Screen.
 
-## Getting it onto her phone
+**To let someone else save changes:** in the app's Share menu, turn off the public link and invite them by email as an Editor. While the
+public link is on, invited people can only look.
 
-1. On claude.ai, open the app link, choose **Share**, and invite her email as an **Editor**. Editors
-   can approve applications and save answers; viewers can only look.
-2. On her iPhone, open the link in **Safari** while signed in to Claude, tap **Share → Add to Home
-   Screen**. It opens like an app.
-3. In **Me**, she fills in the four standing answers: rate, hours, start date, and where she can work.
-   Forms ask for these constantly, and until they're filled in many applications stop at "Need you".
+## How it works
 
-## Letting the assistant submit applications
+| Tool | Job |
+|---|---|
+| `tools/harvest.mjs` | Searches job boards and remote-job sites, drops roles that aren't open to the candidate, removes duplicates, scores the rest |
+| `tools/autopilot.mjs` | Opens each form, fills it, and sends it. `--dry` sends nothing. `--prep` fills forms that need a person's last step |
+| `tools/apply.mjs` | One form: `inspect` lists its questions, `fill` completes it |
+| `tools/sync.mjs` | Moves data between the app's database and a work folder |
+| `tools/lib/answers.mjs` | Decides what to say to each question, or that a person has to answer |
+| `tools/lib/match.mjs` | Decides which roles are in the field and open to the candidate |
+| `tools/lib/pay.mjs` | Reads advertised pay and works out what to quote |
 
-The cloud environment that runs the assistant currently **blocks outside websites**. It can search
-the web, but it can't open Greenhouse, Lever or other application forms. Until that changes it
-prepares every application and leaves it under "Need you" with answers ready to paste.
+Only roles in the field are sent automatically. The assistant answers from saved facts, leaves a form unsent rather than guess, never
+takes tests, never works around a CAPTCHA, never creates accounts, and never repeats an application that may have arrived.
 
-To turn on automatic submission, open the cloud environment's settings (environment menu → Edit →
-**Network access**) and choose **Full**. Alternatively, allow at least these hosts:
-`job-boards.greenhouse.io`, `boards.greenhouse.io`, `boards-api.greenhouse.io`, `jobs.lever.co`,
-`api.lever.co`, `jobs.ashbyhq.com`, `api.ashbyhq.com`, `apply.workable.com`, `remotive.com`,
-`remoteok.com` and `jobicy.com`. Steps: https://code.claude.com/docs/en/cloud-environments#network-access
+**What limits the numbers.** Most interpreting agencies ask for a login, a code sent by email, a CAPTCHA or a language test. Those can't be
+automated honestly, so they are prepared and handed over instead.
 
-## How applying works
-
-1. **Find.** `tools/discover.mjs` sweeps company job boards (Greenhouse, Lever, Ashby) and remote-job
-   APIs, and the assistant adds web searches. Each role gets a fit score against her CV.
-2. **Queue.** Every match with fit ≥ the auto-apply setting (default **50**) is queued. That includes
-   partial matches where her skills fit, across full-time, part-time, contract and freelance work.
-   She can also tap *Apply for me* on anything.
-3. **Fill and submit.** `tools/apply.mjs` opens the form in a headless browser, fills her details,
-   attaches the CV, answers every question (the assistant writes long answers from her real
-   experience), submits, and checks for the confirmation.
-4. **Hand over the rest.** CAPTCHAs, sign-ins, platform accounts, email applications and language
-   tests go to "Need you". Each one comes with a short next step and answers ready to copy.
-
-The assistant never invents experience or certificates, never takes tests for her, never bypasses
-CAPTCHAs or creates accounts, and sends at most 3 applications per company per month.
-
-**Volume.** Each run submits up to 30 applications where forms allow it, and runs happen four times
-a day. So a few hundred a week is realistic once network access is on and her standing answers are
-filled in. Many language-work platforms (Alignerr, Mercor, OpenTrain, Upwork) need her own account
-and a test, so those always come back to her.
-
-## Pausing or changing the schedule
-
-The scheduled task is called **"Samruddhi job hunt"**. Pause or delete it from your scheduled tasks in
-Claude, or ask Claude to change it. Each run uses your Claude usage.
-
-## For developers
+## Tests
 
 ```bash
-node --test jobhunt/tools/test/apply.test.mjs jobhunt/tools/test/discover.test.mjs   # 12 tests, local fixtures only
-
-node jobhunt/tools/discover.mjs --out candidates.json                 # sweep boards in tools/sources.json
-node jobhunt/tools/apply.mjs inspect <url> --profile p.json --resume cv.pdf
-node jobhunt/tools/apply.mjs fill <url> --packet packet.json --profile p.json --resume cv.pdf --submit --shots out/
+cd jobhunt/tools && node --test test/*.test.mjs
 ```
-
-- `app/index.html` is the published app's source. It uses the artifact runtime's `db`, `user` and `sample`
-  capabilities, so republish it to the same artifact after edits.
-- `apply.mjs` handles Greenhouse (including React comboboxes), Lever, Ashby, Workable and plain
-  forms. It reports `captcha`, `login_required`, `account_required` and `job_closed` as blockers instead
-  of working around them.
-- Playwright comes from the environment (`require('playwright')`). There's nothing to install.
