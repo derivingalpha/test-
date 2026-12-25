@@ -178,3 +178,31 @@ test('a language question about other languages does not get an English level', 
   assert.equal(ask('How many years of Medical Interpreting experience do you have?', { type: 'select', options: ['No experience', 'Less than 1 year', '3 or more years'] }).v, 'No experience');
   assert.equal(ask('Is the phone number provided a Cellphone, Land Line or VoIP?', { type: 'select', options: ['Land Line', 'Cellphone', 'VoIP'] }).v, 'Cellphone');
 });
+
+test('facts she has given are used, and only as far as they go', () => {
+  const p = { ...said, nationality: 'Indian', birthPlace: 'Pune, Maharashtra, India', lastPayInr: '50000', equipment: 'Yes: Windows laptop, iPad, wired broadband of 50 Mbps or more, noise-cancelling headset', noRelativesAt: ['acme'], toolsUnsure: [], tools: 'Zoom, Papago, Notion' };
+  const a = (l, m = {}) => ask(l, { prefs: p, ...m });
+  assert.equal(a('Country of birth', { type: 'select', options: ['Iceland', 'India', 'Indonesia'] }).v, 'India');
+  assert.equal(a('Place of birth').v, 'Pune, Maharashtra, India');
+  assert.equal(a('Nationality').v, 'Indian');
+  assert.equal(a('Do you have a noise-cancelling headset?', yn).v, 'Yes');
+  assert.equal(a('Do you use a wired (ethernet) internet connection?', yn).v, 'Yes');
+  assert.equal(a('Is your internet download speed at least 50 Mbps?', yn).v, 'Yes');
+  assert.equal(a('Is your internet download speed at least 100 Mbps?', yn).kind, 'fact');
+  assert.equal(a('Do you have a USB noise-cancelling headset?', yn).kind, 'fact');
+  assert.equal(a('Does your computer have 16 GB RAM?', yn).kind, 'fact');
+  assert.equal(a('Do you own a MacBook?', yn).kind, 'fact');
+  assert.equal(a('Do you have any relatives working here?', { ...yn, job: { company: 'Acme, Inc.' } }).v, 'No');
+  assert.equal(a('Do you have any relatives working here?', { ...yn, job: { company: 'Other Ltd' } }).kind, 'fact');
+  assert.equal(a('Last drawn monthly salary (INR)', { type: 'number' }).v, '50000');
+  assert.equal(a('Most recent annual compensation (INR)', { type: 'number' }).v, '600000');
+  assert.equal(a('Expected monthly salary (INR)', { type: 'number' }).v, '100000');
+  assert.equal(a('Last drawn CTC (in LPA)', { type: 'number' }).v, '6');
+  assert.equal(a('What is your current CTC?', { type: 'number' }).kind, 'fact');
+  assert.equal(a('Previous variable pay').kind, 'fact');
+  assert.equal(ask('Currency of your previous salary', { prefs: { ...p, currentCtc: 'INR 50,000 per month' } }).v, 'INR');
+  assert.equal(a('What is your expected rate per minute (USD)?').v, '0.33');
+  assert.equal(a('Do you have experience with DeepL?', yn).v, 'No');
+  assert.equal(a('Do you have experience with Papago?', yn).v, 'Yes');
+  assert.equal(a('Can you issue invoices?', yn).kind, 'fact');
+});

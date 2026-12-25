@@ -13,6 +13,7 @@ import { bestMatch, norm } from './forms.mjs';
 import { offerOk, quote, unitsOf } from './pay.mjs';
 
 // Tools employers name in yes/no questions.
+const lc = (s) => String(s ?? '').toLowerCase();
 const TOOLS = ['zoom', 'microsoft teams', 'google meet', 'webex', 'google docs', 'google sheets', 'slack', 'trello', 'asana', 'notion', 'jira', 'clickup', 'monday\\.com', 'chatgpt', 'gemini', 'claude', 'papago', 'deepl', 'trados', 'memoq', 'smartcat', 'canva', 'hubspot', 'zoho', 'salesforce', 'zendesk', 'freshdesk', 'tally', 'quickbooks', 'excel', 'powerpoint'];
 
 const DECLINE = ['Decline to self-identify', 'I do not wish to answer', "I don't wish to answer", 'Prefer not to say', 'Prefer not to disclose', 'Prefer not to answer', "Don't want to disclose", 'Decline to answer', 'Decline', 'I prefer not to say', 'Not specified', 'Choose not to disclose', 'Rather not say'];
@@ -157,11 +158,16 @@ function pick(f, ctx) {
   if (has(/other than english/) && has(/language/) && !closed) return ok('Korean (advanced), Hindi (native)');
   if (closed && has(/phone|number/) && opts?.some((o) => /land ?line|voip/i.test(o))) return fit(['Cellphone', 'Cell phone', 'Cell', 'Mobile']) || need('fact');
   // Things only she knows. Each of these was once caught by a broader rule and answered wrongly.
-  if (has(/country (of birth|were you born)|where were you born|born in|place of birth/)) return need('fact', 'Place of birth');
-  if (has(/relatives?\b|family members?\b/) && has(/work|employ/) && !has(/interpret/)) return need('fact', 'Relatives at the company');
+  if (has(/country (of birth|were you born)|where were you born|born in|place of birth/)) {
+    const parts = String(prefs.birthPlace || '').split(',').map((x) => x.trim()).filter(Boolean); // "City, State, Country"
+    return fact(has(/country/) ? (parts.length > 2 ? parts.at(-1) : '') : closed ? parts : parts.join(', '), 'Place of birth');
+  }
+  if (has(/relatives?\b|family members?\b/) && has(/work|employ/) && !has(/interpret/)) return ((prefs.noRelativesAt || []).some((c) => lc(job.company).includes(c)) ? (closed ? no() : ok('No')) : null) || need('fact', 'Relatives at the company');
+  if (has(/other (indian|regional|local) languages?/) && F.otherIndian) return closed ? fit(F.otherIndian) || need('fact', 'Other Indian languages') : ok(F.otherIndian);
+  if (has(/\binvoic/) && closed) return need('fact', 'Sending invoices');
   if (has(/(on|use|turn).{0,12}camera|camera (on|for)|webcam on/) && closed) return need('fact', 'Camera on during shifts');
   if (closed && has(/(current job|other (job|commitment)|study schedule|prior commitment).{0,60}(conflict|interfere|prevent)/)) return (/immediate/i.test(prefs.availableFrom || '') && /flex|full|40/i.test(prefs.hoursPerWeek || '') ? no() : null) || need('fact', 'Other commitments');
-  if (has(/currency/) && has(/salary|\bpay\b|\bctc\b/) && has(/previous|current|last|present/) && !closed) return /usd|dollar/i.test(prefs.currentCtc || '') ? ok('USD') : need('fact', 'Current or last pay');
+  if (has(/currency/) && has(/salary|\bpay\b|\bctc\b/) && has(/previous|current|last|present/) && !closed) return /usd|dollar/i.test(prefs.currentCtc || '') ? ok('USD') : /inr|rupee|₹/i.test(prefs.currentCtc || '') ? ok('INR') : need('fact', 'Current or last pay');
   if (has(/locations?/) && has(/sectors?|have you (worked|interpreted)|settings/)) return know(F.settings, 'Where she has interpreted');
   if (!f.required && has(/anything else|other information|additional information/)) return { skip: true };
   if (!closed && has(/(what|which) language.{0,12}(do you|can you) (interpret|translate|speak|work)/)) return know(F.pairs, 'Languages');
@@ -179,8 +185,13 @@ function pick(f, ctx) {
   }
   if (prefs.equipment && !has(/describe|experience|software|years/)) {
     const mbps = Number(L.match(/(\d+) ?mbps/)?.[1] || 0);
-    // She has said what she has, not its make or speed.
-    if (has(/\b(ram|cpu|processor|operating system|specifications?|specs|windows|macbook|mac|android|monitors?|ethernet|wired|webcam)\b|noise.?cancel/) || mbps > 25) return need('fact', 'Laptop, internet and headset');
+    // Only what she has said she has: each detail asked about must be in her own description.
+    const own = lc(prefs.equipment);
+    const details = [[/noise.?cancel/, /noise.?cancel/], [/\bwired\b|ethernet/, /\bwired\b|ethernet/], [/windows/, /windows/], [/\bipad\b|tablet/, /ipad|tablet/]].filter(([q]) => has(q));
+    const speed = Number(own.match(/(\d+) ?mbps/)?.[1] || 25);
+    if (has(/operating system|which os\b/) && /windows/.test(own)) return (closed ? yesNo ? null : fit(opts?.filter((o) => /windows/i.test(o)) || []) : ok('Windows')) || need('fact', 'Laptop, internet and headset');
+    if (has(/\b(ram|cpu|processor|operating system|specifications?|specs|macbook|mac|android|monitors?|webcam|usb)\b/) || mbps > speed || details.some(([, h]) => !h.test(own))) return need('fact', 'Laptop, internet and headset');
+    if (yesNo && (details.length || mbps)) return yes() || need('fact', 'Laptop, internet and headset');
     if (has(/\b(own|personal)\b.{0,20}\b(device|laptop|computer)\b|power (back|outage|cut)|(internet|broadband|wi-?fi) (connection|access|speed)|\bheadset\b|quiet.{0,20}(room|place|space|work|environment)/)) return (yesNo ? yes() : closed ? null : f.type === 'checkbox' ? { v: true } : ok(prefs.equipment)) || need('fact', 'Laptop, internet and headset');
   }
   if (prefs.tools) {
@@ -253,6 +264,7 @@ function pick(f, ctx) {
     else if (other && !/outside/.test(L)) { const r = no(); if (r) return r; }
   }
   if (has(/^(do|are) you (currently |presently )?(live|living|based|located|resid\w+) in /) && !has(/india|mumbai|maharashtra|asia|apac|remote/)) { const r = no(); if (r) return r; }
+  if (has(/per minute/) && has(/\brate\b|\bpay\b|charge|fee/) && !has(/words|typ(e|ing)|inr|₹|rupee/)) return (!closed && Number(prefs.rateUsd) ? ok((Number(prefs.rateUsd) / 60).toFixed(2)) : null) || need('fact', 'Expected pay');
   if (has(/\bpay\b|salary|hourly|\brate\b/) && has(/expect|desired|require/) && !closed) return needPay();
   if (has(/state of residence|which (us )?state|(us|u\.s\.) state/)) { const r = fit(['I am not located in the United States', 'Outside the United States', 'Not in the US', 'Not applicable', 'N/A', 'Other', p.state]); if (r) return r; }
   if (/address-city|location\.city/.test(at)) return ok(p.city);
@@ -311,8 +323,15 @@ function pick(f, ctx) {
   }
 
   // ---- Pay, dates, hours, shifts: her preferences only ----
-  if (has(/current (annual |monthly |yearly |fixed |in.?hand )*(ctc|salary|compensation|pay|package|remuneration)|present salary|last (drawn )?(salary|ctc)|previous salary|current.*in hand|\b(current|last)\b.{0,14}(ctc|salary)/)) {
+  if (has(/current (annual |monthly |yearly |fixed |in.?hand )*(ctc|salary|compensation|pay|package|remuneration)|present salary|last (drawn )?(salary|ctc)|previous salary|current.*in hand|\b(current|last|previous|present|existing|most recent)\b.{0,30}\b(ctc|salary|compensation|remuneration|package|pay)\b/)) {
     // Only words can say "by the hour, on a contract"; a bare yearly number would be a guess.
+    if (has(/variable|bonus|incentive|commission|benefit/)) return need('fact', 'Current or last pay');
+    const last = Number(String(prefs.lastPayInr || '').replace(/\D/g, '')); // Rupees a month
+    if (last && !closed && !has(/expected|usd|dollar|\$/) && (f.type === 'number' || has(/\b(only )?(number|digits)\b|lpa|lakh/))) {
+      if (has(/month|in.?hand/)) return ok(String(last));
+      if (has(/lpa|lakh/)) return ok(String(Math.round(last * 12 / 1e4) / 10));
+      if (has(/annual|annum|year/)) return ok(String(last * 12));
+    }
     if (!prefs.currentCtc || closed || f.type === 'number') return need('fact', 'Current or last pay');
     const q = has(/expected/) && quote('ctc', job, prefs);
     return ok(q ? `Last: ${prefs.currentCtc}. Expected: ${q.text}.` : prefs.currentCtc);
